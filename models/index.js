@@ -24,6 +24,7 @@ const Customer = sequelize.define('Customer', {
     email: { type: DataTypes.STRING(255), allowNull: false, unique: true },
     password_hash: { type: DataTypes.STRING(255), allowNull: false },
     phone: { type: DataTypes.STRING(30) },
+    is_admin: { type: DataTypes.BOOLEAN, defaultValue: false },
 }, { tableName: 'customer', timestamps: false });
 
 const Brand = sequelize.define('Brand', {
@@ -67,6 +68,7 @@ const Order = sequelize.define('Order', {
     order_id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
     status: { type: DataTypes.STRING(20) },
     total_amount: { type: DataTypes.DECIMAL(10, 2) },
+    cancel_reason: { type: DataTypes.TEXT },
 }, { tableName: 'order', timestamps: false });
 
 const OrderItem = sequelize.define('OrderItem', {

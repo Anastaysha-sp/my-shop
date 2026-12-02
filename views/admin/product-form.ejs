@@ -1,0 +1,67 @@
+<%- include('../partials/header') %>
+
+<h1><%= product ? 'Редактирование товара' : 'Добавление товара' %></h1>
+
+<div class="auth-form" style="max-width: 700px;">
+    <form action="/admin/products/save" method="POST">
+        <% if (product) { %>
+            <input type="hidden" name="product_id" value="<%= product.product_id %>">
+        <% } %>
+
+        <div class="form-grid">
+            <div class="form-group full-width">
+                <label>Название *</label>
+                <input type="text" name="name" value="<%= product ? product.name : '' %>" required>
+            </div>
+            
+            <div class="form-group full-width">
+                <label>Описание</label>
+                <textarea name="description" rows="3" style="padding:12px; border:1px solid var(--border); border-radius:4px; font-family:inherit;"><%= product ? product.description : '' %></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Цена (₽) *</label>
+                <input type="number" step="0.01" name="price" value="<%= product ? product.price : '' %>" required>
+            </div>
+
+            <div class="form-group">
+                <label>Остаток (шт.) *</label>
+                <input type="number" name="stock" value="<%= product ? product.stock : '' %>" required>
+            </div>
+
+            <div class="form-group">
+                <label>Год выпуска</label>
+                <input type="number" name="year" value="<%= product ? product.year : '' %>">
+            </div>
+
+            <div class="form-group">
+                <label>Страна</label>
+                <input type="text" name="country" value="<%= product ? product.country : '' %>">
+            </div>
+
+            <div class="form-group">
+                <label>Модель</label>
+                <input type="text" name="model" value="<%= product ? product.model : '' %>">
+            </div>
+
+            <div class="form-group">
+                <label>Категория</label>
+                <select name="category_id" style="padding:12px; border:1px solid var(--border); border-radius:4px; background:var(--surface);">
+                    <option value="">Без категории</option>
+                    <% categories.forEach(cat => { %>
+                        <option value="<%= cat.category_id %>" <%= product && product.category_id == cat.category_id ? 'selected' : '' %>><%= cat.name %></option>
+                    <% }) %>
+                </select>
+            </div>
+
+            <div class="form-group full-width">
+                <label>Ссылка на изображение</label>
+                <input type="text" name="image_url" value="<%= product ? product.image_url : '' %>" placeholder="/images/photo.jpg">
+            </div>
+        </div>
+
+        <button type="submit" class="btn-primary" style="margin-top:20px;">Сохранить</button>
+    </form>
+</div>
+
+<%- include('../partials/footer') %>

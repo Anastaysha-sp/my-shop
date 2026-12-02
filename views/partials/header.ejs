@@ -10,7 +10,8 @@
 <header>
     <div class="logo-container">
         <a href="/">
-            <img src="/images/logo_my_shop.jpg" alt="Логотип">
+            <!-- Если логотипа нет, можно использовать эмодзи или SVG -->
+            <img src="/images/logo_my_shop.jpg" alt="Логотип" onerror="this.style.display='none'">
         </a>
     </div>
 
@@ -25,10 +26,18 @@
 
     <div class="auth-buttons">
         <% if (user) { %>
-            <!-- Кнопка перехода в личный кабинет -->
+            <!-- Ссылка на админку (только для админов) -->
+            <% if (user.is_admin) { %>
+                <a href="/admin" class="btn btn-profile" style="border-color:#333; color:#333;">Админ-панель</a>
+            <% } %>
+            
+            <!-- Личный кабинет -->
             <a href="/profile" class="btn btn-profile">Личный кабинет</a>
+            
+            <!-- Выход -->
             <a href="/logout" class="btn">Выйти</a>
         <% } else { %>
+            <!-- Кнопки для неавторизованных -->
             <a href="/login" class="btn">Войти</a>
             <a href="/register" class="btn btn-primary">Регистрация</a>
         <% } %>

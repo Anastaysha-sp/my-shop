@@ -1,0 +1,62 @@
+<%- include('../partials/header') %>
+
+<div class="admin-header">
+    <h1>Управление товарами</h1>
+    <div style="display:flex; gap:10px;">
+        <a href="/admin" class="btn">К заказам</a>
+        <a href="/admin/products/add" class="btn btn-primary">+ Добавить товар</a>
+    </div>
+</div>
+
+<!-- Блок категорий -->
+<div class="admin-categories">
+    <h3>Категории</h3>
+    <div class="category-list">
+        <% categories.forEach(cat => { %>
+            <div class="category-tag">
+                <%= cat.name %>
+                <form action="/admin/categories/delete/<%= cat.category_id %>" method="POST" style="display:inline;">
+                    <button type="submit" style="background:none; border:none; color:var(--accent); cursor:pointer; font-weight:bold; margin-left:8px;">×</button>
+                </form>
+            </div>
+        <% }) %>
+    </div>
+    <form action="/admin/categories/add" method="POST" class="add-category-form">
+        <input type="text" name="name" placeholder="Название" required>
+        <input type="text" name="slug" placeholder="slug (латиница)" required>
+        <button type="submit" class="btn-filter">Добавить</button>
+    </form>
+</div>
+
+<!-- Список товаров -->
+<table class="admin-table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Название</th>
+            <th>Цена</th>
+            <th>Остаток</th>
+            <th>Категория</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        <% products.forEach(product => { %>
+            <tr>
+                <td><%= product.product_id %></td>
+                <td><%= product.name %></td>
+                <td><%= parseFloat(product.price).toFixed(0) %> ₽</td>
+                <td><%= product.stock %></td>
+                <td><%= product.Category ? product.Category.name : '—' %></td>
+                <td class="admin-actions">
+                    <a href="/admin/products/edit/<%= product.product_id %>" class="btn-edit">Редактировать</a>
+                    <form action="/admin/products/delete/<%= product.product_id %>" method="POST" style="display:inline;">
+                        <button type="submit" class="btn-cancel" onclick="return confirm('Скрыть товар?')">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+        <% }) %>
+    </tbody>
+</table>
+
+<%- include('../partials/footer') %>

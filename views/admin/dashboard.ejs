@@ -1,0 +1,56 @@
+<%- include('../partials/header') %>
+
+<div class="admin-header">
+    <h1>Заказы</h1>
+    <a href="/admin/products" class="btn btn-primary">Управление товарами</a>
+</div>
+
+<!-- Фильтры по статусу -->
+<div class="admin-filters">
+    <a href="/admin" class="filter-btn <%= currentStatus === 'all' ? 'active' : '' %>">Все</a>
+    <a href="/admin?status=new" class="filter-btn <%= currentStatus === 'new' ? 'active' : '' %>">Новые</a>
+    <a href="/admin?status=confirmed" class="filter-btn <%= currentStatus === 'confirmed' ? 'active' : '' %>">Подтвержденные</a>
+    <a href="/admin?status=cancelled" class="filter-btn <%= currentStatus === 'cancelled' ? 'active' : '' %>">Отмененные</a>
+</div>
+
+<div class="admin-orders">
+    <% if (orders.length === 0) { %>
+        <p style="text-align:center; padding:40px;">Заказов нет.</p>
+    <% } else { %>
+        <% orders.forEach(order => { %>
+            <div class="admin-order-card">
+                <div class="admin-order-info">
+                    <div><strong>Заказ №<%= order.order_id %></strong> от <%= order.created_at ? new Date(order.created_at).toLocaleString('ru-RU') : '—' %></div>
+                    <div>Клиент: <strong><%= order.Customer ? order.Customer.surname + ' ' + order.Customer.name + ' ' + (order.Customer.patronymic || '') : 'Неизвестен' %></strong></div>
+                    <div>Товаров: <strong><%= order.OrderItems.reduce((sum, i) => sum + i.quantity, 0) %> шт.</strong></div>
+                    <div>Сумма: <strong><%= parseFloat(order.total_amount).toFixed(0) %> ₽</strong></div>
+                    <div>Статус: <span class="status-badge status-<%= order.status %>"><%= order.status %></span></div>
+                    <% if (order.cancel_reason) { %>
+                        <div style="color: var(--accent); font-size: 13px; margin-top:4px;">Причина отмены: <%= order.cancel_reason %></div>
+                    <% } %>
+                </div>
+                
+                <% if (order.status === 'new') { %>
+                    <div class="admin-order-actions">
+                        <form action="/admin/order/confirm/<%= order.order_id %>" method="POST" style="margin:0;">
+                            <button type="submit" class="btn-confirm">Подтвердить</button>
+                        </form>
+                        
+                        <form action="/admin/order/cancel/<%= order.order_id %>" method="POST" style="margin:0; display:flex; gap:8px;">
+                            <select name="reason" required style="padding:8px; border:1px solid var(--border); border-radius:4px; font-size:13px; background:var(--surface);">
+                                <option value="">Выберите причину...</option>
+                                <option value="Товар закончился на складе">Товар закончился на складе</option>
+                                <option value="Ошибка оплаты">Ошибка оплаты</option>
+                                <option value="Клиент не отвечает">Клиент не отвечает</option>
+                                <option value="По желанию клиента">По желанию клиента</option>
+                            </select>
+                            <button type="submit" class="btn-cancel">Отменить</button>
+                        </form>
+                    </div>
+                <% } %>
+            </div>
+        <% }) %>
+    <% } %>
+</div>
+
+<%- include('../partials/footer') %>

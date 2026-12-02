@@ -1,46 +1,109 @@
 <%- include('partials/header') %>
 
+<!-- Hero-секция (Заголовок) -->
 <section class="hero">
-    <h1>Сияй каждый день</h1>
-    <p>Натуральная косметика для кожи, которая любит заботу</p>
+    <div class="hero-content">
+        <span class="hero-subtitle">Добро пожаловать в Petal & Glow</span>
+        <h1>Сияние вашей кожи начинается здесь</h1>
+        <p>Откройте для себя коллекцию премиальной косметики, созданной для вашей естественной красоты.</p>
+        <a href="/catalog" class="hero-btn">Перейти в каталог</a>
+    </div>
 </section>
 
-<section class="slider-container">
-    <div class="slider">
-        <!-- Слайд 1 -->
-        <div class="slide fade">
-            <img src="/images/slide1.jpg" alt="Слайд 1">
-            <div class="slide-text">Новая коллекция уже в продаже</div>
+<!-- Преимущества (иконки SVG) -->
+<section class="features">
+    <div class="feature-item">
+        <div class="feature-icon">
+            <!-- Иконка натуральности (листок/капля) -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
+            </svg>
         </div>
-        <!-- Слайд 2 -->
-        <div class="slide fade">
-            <img src="/images/slide2.jpg" alt="Слайд 2">
-            <div class="slide-text">Скидки до 50% на все!</div>
+        <h3>100% Натурально</h3>
+        <p>Только органические компоненты</p>
+    </div>
+    <div class="feature-item">
+        <div class="feature-icon">
+            <!-- Иконка доставки (грузовик) -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="1" y="3" width="15" height="13"></rect>
+                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                <circle cx="18.5" cy="18.5" r="2.5"></circle>
+            </svg>
         </div>
-        <!-- Слайд 3 -->
-        <div class="slide fade">
-            <img src="/images/slide3.jpg" alt="Слайд 3">
-            <div class="slide-text">Бесплатная доставка от 3000 ₽</div>
+        <h3>Быстрая доставка</h3>
+        <p>По Москве за 1 день</p>
+    </div>
+    <div class="feature-item">
+        <div class="feature-icon">
+            <!-- Иконка качества (звезда/бриллиант) -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
         </div>
-        
-        <!-- Кнопки навигации -->
-        <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
-        <a class="next" onclick="plusSlides(1)">&#10095;</a>
+        <h3>Премиум качество</h3>
+        <p>Одобрено дерматологами</p>
+    </div>
+</section>
+
+<!-- Слайдер с фотографиями -->
+<section class="slider-section">
+    <h2 class="slider-title">Наши новинки</h2>
+    <div class="slider-container">
+        <div class="slider">
+            <!-- Слайд 1 -->
+            <div class="slide fade">
+                <img src="/images/slide1.jpg" alt="Новая коллекция">
+                <div class="slide-caption">
+                    <span class="slide-text-large">Новая коллекция</span>
+                    <span class="slide-text-small">Нежные текстуры для ежедневного ухода</span>
+                </div>
+            </div>
+            <!-- Слайд 2 -->
+            <div class="slide fade">
+                <img src="/images/slide2.jpg" alt="Скидки до 50%">
+                <div class="slide-caption">
+                    <span class="slide-text-large">Скидки до 50%</span>
+                    <span class="slide-text-small">Только эту неделю — успей порадовать себя</span>
+                </div>
+            </div>
+            <!-- Слайд 3 -->
+            <div class="slide fade">
+                <img src="/images/slide3.jpg" alt="Бесплатная доставка">
+                <div class="slide-caption">
+                    <span class="slide-text-large">Бесплатная доставка</span>
+                    <span class="slide-text-small">При заказе от 3000 ₽ по всей России</span>
+                </div>
+            </div>
+            
+            <!-- Кнопки навигации -->
+            <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
+            <a class="next" onclick="plusSlides(1)">&#10095;</a>
+        </div>
     </div>
 </section>
 
 <script>
     let slideIndex = 1;
     showSlides(slideIndex);
-    function plusSlides(n) { showSlides(slideIndex += n); }
+
+    function plusSlides(n) {
+        showSlides(slideIndex += n);
+    }
+
     function showSlides(n) {
-        const slides = document.getElementsByClassName("slide");
-        if (n > slides.length) slideIndex = 1;
-        if (n < 1) slideIndex = slides.length;
-        for (let i = 0; i < slides.length; i++) slides[i].style.display = "none";
+        let i;
+        let slides = document.getElementsByClassName("slide");
+        if (n > slides.length) { slideIndex = 1 }
+        if (n < 1) { slideIndex = slides.length }
+        for (i = 0; i < slides.length; i++) {
+            slides[i].style.display = "none";
+        }
         slides[slideIndex - 1].style.display = "block";
     }
-    // авто-прокрутка
+
+    // Автоматическая прокрутка каждые 5 секунд
     setInterval(() => plusSlides(1), 5000);
 </script>
 

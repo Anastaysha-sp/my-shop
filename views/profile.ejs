@@ -25,7 +25,7 @@
                         <div class="order-status">
                             <!-- Выводим статус красиво -->
                             <span class="status-badge status-<%= order.status %>">
-                                <%= order.status === 'new' ? 'Новый' : order.status %>
+                                <%= order.status === 'new' ? 'Новый' : (order.status === 'confirmed' ? 'Подтвержден' : 'Отменен') %>
                             </span>
                         </div>
                     </div>
@@ -39,6 +39,13 @@
                             </div>
                         <% }) %>
                     </div>
+
+                    <!-- Причина отмены (если есть) -->
+                    <% if (order.status === 'cancelled' && order.cancel_reason) { %>
+                        <div style="padding: 0 20px 16px; color: var(--accent); font-size: 14px;">
+                            <strong>Причина отмены:</strong> <%= order.cancel_reason %>
+                        </div>
+                    <% } %>
 
                     <div class="order-footer">
                         <div class="order-total">

@@ -4,7 +4,6 @@ const session = require('express-session');
 const PgSession = require('connect-pg-simple')(session);
 const bcrypt = require('bcrypt');
 const { Op } = require('sequelize'); 
-// Добавили Order и OrderItem
 const { sequelize, Customer, Product, Cart, CartItem, Category, Order, OrderItem } = require('./models');
 require('dotenv').config();
 
@@ -15,7 +14,6 @@ const PORT = 3000;
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.static(path.join(__dirname, 'public')));
-
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
@@ -31,7 +29,7 @@ app.use(session({
     cookie: { maxAge: 30 * 24 * 60 * 60 * 1000 }
 }));
 
-// Глобальные переменные для шаблонов (user, cartCount)
+// Глобальные переменные для шаблонов
 app.use(async (req, res, next) => {
     res.locals.user = req.session.user || null;
     res.locals.cartCount = 0;
@@ -48,6 +46,14 @@ app.use(async (req, res, next) => {
     next();
 });
 
+// Middleware для проверки прав администратора
+function isAdmin(req, res, next) {
+    if (req.session.user && req.session.user.is_admin) {
+        return next();
+    }
+    res.status(403).send('Доступ запрещен. Только для администраторов.');
+}
+
 // === ГЛАВНАЯ ===
 app.get('/', (req, res) => {
     res.render('index', { title: 'Главная', activePage: 'home' });
@@ -57,25 +63,16 @@ app.get('/', (req, res) => {
 app.get('/catalog', async (req, res) => {
     try {
         const { sort, category } = req.query;
-
-        let whereClause = {
-            is_active: true,
-            stock: { [Op.gt]: 0 }
-        };
-
-        if (category) {
-            whereClause.category_id = category;
-        }
+        let whereClause = { is_active: true, stock: { [Op.gt]: 0 } };
+        if (category) whereClause.category_id = category;
 
         let orderClause = [['product_id', 'DESC']];
-        
         if (sort === 'name') orderClause = [['name', 'ASC']];
         else if (sort === 'price_asc') orderClause = [['price', 'ASC']];
         else if (sort === 'price_desc') orderClause = [['price', 'DESC']];
         else if (sort === 'year') orderClause = [['year', 'DESC']];
 
         const categories = await Category.findAll();
-
         const products = await Product.findAll({
             where: whereClause,
             order: orderClause,
@@ -83,10 +80,8 @@ app.get('/catalog', async (req, res) => {
         });
 
         res.render('catalog', {
-            title: 'Каталог',
-            activePage: 'catalog',
-            products,
-            categories,
+            title: 'Каталог', activePage: 'catalog',
+            products, categories,
             currentSort: sort || 'new',
             currentCategory: category || ''
         });
@@ -100,23 +95,11 @@ app.get('/catalog', async (req, res) => {
 app.get('/product/:id', async (req, res) => {
     try {
         const product = await Product.findOne({
-            where: { 
-                product_id: req.params.id, 
-                is_active: true,
-                stock: { [Op.gt]: 0 }
-            },
+            where: { product_id: req.params.id, is_active: true, stock: { [Op.gt]: 0 } },
             include: [{ model: Category }]
         });
-
-        if (!product) {
-            return res.status(404).send('Товар не найден или закончился');
-        }
-
-        res.render('product', {
-            title: product.name,
-            activePage: 'catalog',
-            product
-        });
+        if (!product) return res.status(404).send('Товар не найден или закончился');
+        res.render('product', { title: product.name, activePage: 'catalog', product });
     } catch (err) {
         console.error(err);
         res.status(500).send('Ошибка сервера');
@@ -136,7 +119,6 @@ app.get('/register', (req, res) => {
 app.post('/register', async (req, res) => {
     try {
         const { name, surname, patronymic, login, email, password, password_repeat } = req.body;
-
         const errors = {};
 
         const cyrillic = /^[А-Яа-яЁё\s\-]+$/;
@@ -146,9 +128,7 @@ app.post('/register', async (req, res) => {
         if (!surname) errors.surname = 'Фамилия обязательна';
         else if (!cyrillic.test(surname)) errors.surname = 'Только кириллица, пробел и тире';
 
-        if (patronymic && !cyrillic.test(patronymic)) {
-            errors.patronymic = 'Только кириллица, пробел и тире';
-        }
+        if (patronymic && !cyrillic.test(patronymic)) errors.patronymic = 'Только кириллица, пробел и тире';
 
         const loginRegex = /^[A-Za-z0-9\-]+$/;
         if (!login) errors.login = 'Логин обязателен';
@@ -160,40 +140,25 @@ app.post('/register', async (req, res) => {
 
         if (!password) errors.password = 'Пароль обязателен';
         else if (password.length < 6) errors.password = 'Не менее 6 символов';
+        if (password !== password_repeat) errors.password_repeat = 'Пароли не совпадают';
 
-        if (password !== password_repeat) {
-            errors.password_repeat = 'Пароли не совпадают';
-        }
-
-        if (Object.keys(errors).length > 0) {
-            return res.status(400).json({ success: false, errors });
-        }
+        if (Object.keys(errors).length > 0) return res.status(400).json({ success: false, errors });
 
         const existingLogin = await Customer.findOne({ where: { login } });
-        if (existingLogin) {
-            return res.status(400).json({ success: false, errors: { login: 'Логин уже занят' } });
-        }
+        if (existingLogin) return res.status(400).json({ success: false, errors: { login: 'Логин уже занят' } });
         const existingEmail = await Customer.findOne({ where: { email } });
-        if (existingEmail) {
-            return res.status(400).json({ success: false, errors: { email: 'Email уже зарегистрирован' } });
-        }
+        if (existingEmail) return res.status(400).json({ success: false, errors: { email: 'Email уже зарегистрирован' } });
 
         const password_hash = await bcrypt.hash(password, 10);
-        const user = await Customer.create({
-            name, surname,
-            patronymic: patronymic || null,
-            login, email, password_hash
-        });
+        const user = await Customer.create({ name, surname, patronymic: patronymic || null, login, email, password_hash });
 
-        await Cart.findOrCreate({
-            where: { customer_id: user.customer_id },
-            defaults: { customer_id: user.customer_id }
-        });
+        await Cart.findOrCreate({ where: { customer_id: user.customer_id }, defaults: { customer_id: user.customer_id } });
 
         req.session.user = {
             customer_id: user.customer_id,
             login: user.login,
-            name: user.name
+            name: user.name,
+            is_admin: user.is_admin // Важно для админки
         };
 
         res.json({ success: true, redirect: '/' });
@@ -211,30 +176,21 @@ app.get('/login', (req, res) => {
 app.post('/login', async (req, res) => {
     try {
         const { login, password } = req.body;
-
-        if (!login || !password) {
-            return res.status(400).json({ success: false, errors: { general: 'Введите логин и пароль' } });
-        }
+        if (!login || !password) return res.status(400).json({ success: false, errors: { general: 'Введите логин и пароль' } });
 
         const user = await Customer.findOne({ where: { login } });
-        if (!user) {
-            return res.status(400).json({ success: false, errors: { general: 'Неверный логин или пароль' } });
-        }
+        if (!user) return res.status(400).json({ success: false, errors: { general: 'Неверный логин или пароль' } });
 
         const match = await bcrypt.compare(password, user.password_hash);
-        if (!match) {
-            return res.status(400).json({ success: false, errors: { general: 'Неверный логин или пароль' } });
-        }
+        if (!match) return res.status(400).json({ success: false, errors: { general: 'Неверный логин или пароль' } });
 
-        await Cart.findOrCreate({
-            where: { customer_id: user.customer_id },
-            defaults: { customer_id: user.customer_id }
-        });
+        await Cart.findOrCreate({ where: { customer_id: user.customer_id }, defaults: { customer_id: user.customer_id } });
 
         req.session.user = {
             customer_id: user.customer_id,
             login: user.login,
-            name: user.name
+            name: user.name,
+            is_admin: user.is_admin // Важно для админки
         };
 
         res.json({ success: true, redirect: '/' });
@@ -249,71 +205,38 @@ app.get('/logout', (req, res) => {
     req.session.destroy(() => res.redirect('/'));
 });
 
-// === КОРЗИНА (Просмотр) ===
+// === КОРЗИНА ===
 app.get('/cart', async (req, res) => {
     if (!req.session.user) return res.redirect('/login');
-
     const cart = await Cart.findOne({ where: { customer_id: req.session.user.customer_id } });
-    const items = cart
-        ? await CartItem.findAll({
-              where: { cart_id: cart.cart_id },
-              include: [{ model: Product }]
-          })
-        : [];
-
-    const total = items.reduce(
-        (sum, item) => sum + parseFloat(item.Product.price) * item.quantity,
-        0
-    );
-
+    const items = cart ? await CartItem.findAll({ where: { cart_id: cart.cart_id }, include: [{ model: Product }] }) : [];
+    const total = items.reduce((sum, item) => sum + parseFloat(item.Product.price) * item.quantity, 0);
     res.render('cart', { title: 'Корзина', activePage: '', items, total });
 });
 
-// === ДОБАВЛЕНИЕ В КОРЗИНУ ===
 app.post('/cart/add/:productId', async (req, res) => {
     if (!req.session.user) return res.redirect('/login');
     const productId = parseInt(req.params.productId);
-
     const product = await Product.findByPk(productId);
-    if (!product || product.stock <= 0) {
-        return res.redirect('/catalog'); // Если нет в наличии, просто возвращаем
-    }
+    if (!product || product.stock <= 0) return res.redirect('/catalog');
 
     let cart = await Cart.findOne({ where: { customer_id: req.session.user.customer_id } });
-    if (!cart) {
-        cart = await Cart.create({ customer_id: req.session.user.customer_id });
-    }
+    if (!cart) cart = await Cart.create({ customer_id: req.session.user.customer_id });
 
-    const existing = await CartItem.findOne({
-        where: { cart_id: cart.cart_id, product_id: productId }
-    });
-
+    const existing = await CartItem.findOne({ where: { cart_id: cart.cart_id, product_id: productId } });
     if (existing) {
-        if (existing.quantity < product.stock) {
-            existing.quantity += 1;
-            await existing.save();
-        }
+        if (existing.quantity < product.stock) { existing.quantity += 1; await existing.save(); }
     } else {
-        await CartItem.create({
-            cart_id: cart.cart_id,
-            product_id: productId,
-            quantity: 1
-        });
+        await CartItem.create({ cart_id: cart.cart_id, product_id: productId, quantity: 1 });
     }
-
     res.redirect('/cart');
 });
 
-// === ИЗМЕНЕНИЕ КОЛИЧЕСТВА (5 ЭТАП) ===
 app.post('/cart/increase/:id', async (req, res) => {
     if (!req.session.user) return res.redirect('/login');
     const cartItem = await CartItem.findByPk(req.params.id, { include: [Product] });
-    if (cartItem) {
-        // Проверка, чтобы не превысить наличие
-        if (cartItem.quantity < cartItem.Product.stock) {
-            cartItem.quantity += 1;
-            await cartItem.save();
-        }
+    if (cartItem && cartItem.quantity < cartItem.Product.stock) {
+        cartItem.quantity += 1; await cartItem.save();
     }
     res.redirect('/cart');
 });
@@ -322,106 +245,106 @@ app.post('/cart/decrease/:id', async (req, res) => {
     if (!req.session.user) return res.redirect('/login');
     const cartItem = await CartItem.findByPk(req.params.id);
     if (cartItem) {
-        if (cartItem.quantity > 1) {
-            cartItem.quantity -= 1;
-            await cartItem.save();
-        } else {
-            await cartItem.destroy(); // Если 1, то удаляем
-        }
+        if (cartItem.quantity > 1) { cartItem.quantity -= 1; await cartItem.save(); }
+        else { await cartItem.destroy(); }
     }
     res.redirect('/cart');
 });
 
-// === УДАЛЕНИЕ ИЗ КОРЗИНЫ ===
 app.post('/cart/remove/:id', async (req, res) => {
     if (!req.session.user) return res.redirect('/login');
     await CartItem.destroy({ where: { cart_item_id: req.params.id } });
     res.redirect('/cart');
 });
 
-// === ОФОРМЛЕНИЕ ЗАКАЗА (5 ЭТАП) ===
+// === ОФОРМЛЕНИЕ ЗАКАЗА ===
 app.get('/checkout', async (req, res) => {
     if (!req.session.user) return res.redirect('/login');
-    
     const cart = await Cart.findOne({ where: { customer_id: req.session.user.customer_id } });
     const items = cart ? await CartItem.findAll({ where: { cart_id: cart.cart_id }, include: [Product] }) : [];
-    
     if (items.length === 0) return res.redirect('/cart');
-    
     const total = items.reduce((sum, item) => sum + parseFloat(item.Product.price) * item.quantity, 0);
-    
     res.render('checkout', { title: 'Оформление заказа', activePage: '', total });
 });
 
 app.post('/checkout', async (req, res) => {
     if (!req.session.user) return res.status(401).json({ success: false, error: 'Не авторизован' });
-    
     try {
         const { password } = req.body;
-        
         const user = await Customer.findByPk(req.session.user.customer_id);
         const match = await bcrypt.compare(password, user.password_hash);
-        
-        if (!match) {
-            return res.status(400).json({ success: false, error: 'Неверный пароль' });
-        }
+        if (!match) return res.status(400).json({ success: false, error: 'Неверный пароль' });
         
         const cart = await Cart.findOne({ where: { customer_id: user.customer_id } });
         const items = await CartItem.findAll({ where: { cart_id: cart.cart_id }, include: [Product] });
-        
-        if (items.length === 0) {
-            return res.status(400).json({ success: false, error: 'Корзина пуста' });
-        }
+        if (items.length === 0) return res.status(400).json({ success: false, error: 'Корзина пуста' });
         
         const total = items.reduce((sum, item) => sum + parseFloat(item.Product.price) * item.quantity, 0);
-        
-        const order = await Order.create({
-            customer_id: user.customer_id,
-            status: 'new',
-            total_amount: total
-        });
+        const order = await Order.create({ customer_id: user.customer_id, status: 'new', total_amount: total });
         
         for (const item of items) {
-            await OrderItem.create({
-                order_id: order.order_id,
-                product_id: item.product_id,
-                quantity: item.quantity,
-                price: item.Product.price
-            });
-            
+            await OrderItem.create({ order_id: order.order_id, product_id: item.product_id, quantity: item.quantity, price: item.Product.price });
             item.Product.stock -= item.quantity;
             await item.Product.save();
         }
-        
         await CartItem.destroy({ where: { cart_id: cart.cart_id } });
-        
         res.json({ success: true, redirect: '/' });
-        
     } catch (err) {
         console.error(err);
         res.status(500).json({ success: false, error: 'Ошибка сервера' });
     }
 });
 
-// === ЛИЧНЫЙ КАБИНЕТ (6 ЭТАП) ===
+// === ЛИЧНЫЙ КАБИНЕТ ===
 app.get('/profile', async (req, res) => {
     if (!req.session.user) return res.redirect('/login');
-
     try {
-        // Получаем заказы пользователя с привязкой к товарам
         const orders = await Order.findAll({
             where: { customer_id: req.session.user.customer_id },
-            include: [{
-                model: OrderItem,
-                include: [{ model: Product }]
-            }],
-            order: [['order_id', 'DESC']] // Новые сверху
+            include: [{ model: OrderItem, include: [{ model: Product }] }],
+            order: [['order_id', 'DESC']]
+        });
+        res.render('profile', { title: 'Личный кабинет', activePage: 'profile', orders });
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Ошибка сервера');
+    }
+});
+
+app.post('/profile/delete-order/:id', async (req, res) => {
+    if (!req.session.user) return res.redirect('/login');
+    try {
+        const order = await Order.findOne({ where: { order_id: req.params.id, customer_id: req.session.user.customer_id, status: 'new' } });
+        if (order) {
+            await OrderItem.destroy({ where: { order_id: order.order_id } });
+            await order.destroy();
+        }
+        res.redirect('/profile');
+    } catch (err) {
+        console.error(err);
+        res.redirect('/profile');
+    }
+});
+
+// ==========================================
+// === ПАНЕЛЬ АДМИНИСТРАТОРА (7 ЭТАП) ===
+// ==========================================
+
+app.get('/admin', isAdmin, async (req, res) => {
+    try {
+        const { status } = req.query;
+        let whereClause = {};
+        if (status && status !== 'all') whereClause.status = status;
+
+        const orders = await Order.findAll({
+            where: whereClause,
+            include: [{ model: Customer }, { model: OrderItem, include: [Product] }],
+            order: [['order_id', 'DESC']]
         });
 
-        res.render('profile', {
-            title: 'Личный кабинет',
-            activePage: 'profile',
-            orders
+        res.render('admin/dashboard', {
+            title: 'Админ-панель', activePage: 'admin',
+            orders, currentStatus: status || 'all'
         });
     } catch (err) {
         console.error(err);
@@ -429,32 +352,93 @@ app.get('/profile', async (req, res) => {
     }
 });
 
-// === УДАЛЕНИЕ НОВОГО ЗАКАЗА ===
-app.post('/profile/delete-order/:id', async (req, res) => {
-    if (!req.session.user) return res.redirect('/login');
-
+app.post('/admin/order/confirm/:id', isAdmin, async (req, res) => {
     try {
-        const orderId = req.params.id;
-
-        // Ищем заказ, принадлежащий текущему пользователю, и чтобы статус был 'new'
-        const order = await Order.findOne({
-            where: {
-                order_id: orderId,
-                customer_id: req.session.user.customer_id,
-                status: 'new'
-            }
-        });
-
-        if (order) {
-            // Удаляем сначала позиции заказа, потом сам заказ
-            await OrderItem.destroy({ where: { order_id: order.order_id } });
-            await order.destroy();
-        }
-
-        res.redirect('/profile');
+        await Order.update({ status: 'confirmed' }, { where: { order_id: req.params.id } });
+        res.redirect('/admin');
     } catch (err) {
         console.error(err);
-        res.redirect('/profile');
+        res.status(500).send('Ошибка сервера');
+    }
+});
+
+app.post('/admin/order/cancel/:id', isAdmin, async (req, res) => {
+    try {
+        const { reason } = req.body;
+        await Order.update({ status: 'cancelled', cancel_reason: reason }, { where: { order_id: req.params.id } });
+        res.redirect('/admin');
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Ошибка сервера');
+    }
+});
+
+// Управление товарами
+app.get('/admin/products', isAdmin, async (req, res) => {
+    const products = await Product.findAll({ include: [Category], order: [['product_id', 'DESC']] });
+    const categories = await Category.findAll();
+    res.render('admin/products', { title: 'Управление товарами', activePage: 'admin', products, categories });
+});
+
+app.get('/admin/products/add', isAdmin, async (req, res) => {
+    const categories = await Category.findAll();
+    res.render('admin/product-form', { title: 'Добавление товара', activePage: 'admin', product: null, categories });
+});
+
+app.get('/admin/products/edit/:id', isAdmin, async (req, res) => {
+    const product = await Product.findByPk(req.params.id);
+    const categories = await Category.findAll();
+    if (!product) return res.redirect('/admin/products');
+    res.render('admin/product-form', { title: 'Редактирование товара', activePage: 'admin', product, categories });
+});
+
+app.post('/admin/products/save', isAdmin, async (req, res) => {
+    try {
+        const { product_id, name, description, price, stock, year, country, model, category_id, image_url } = req.body;
+        const data = {
+            name, description, price: parseFloat(price), stock: parseInt(stock),
+            year: parseInt(year) || null, country, model,
+            category_id: parseInt(category_id) || null, image_url, is_active: true
+        };
+
+        if (product_id) await Product.update(data, { where: { product_id } });
+        else await Product.create(data);
+        res.redirect('/admin/products');
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Ошибка сервера');
+    }
+});
+
+app.post('/admin/products/delete/:id', isAdmin, async (req, res) => {
+    try {
+        await Product.update({ is_active: false }, { where: { product_id: req.params.id } });
+        res.redirect('/admin/products');
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Ошибка сервера');
+    }
+});
+
+// Управление категориями
+app.post('/admin/categories/add', isAdmin, async (req, res) => {
+    try {
+        const { name, slug } = req.body;
+        await Category.create({ name, slug });
+        res.redirect('/admin/products');
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Ошибка сервера');
+    }
+});
+
+app.post('/admin/categories/delete/:id', isAdmin, async (req, res) => {
+    try {
+        await Category.destroy({ where: { category_id: req.params.id } });
+        res.redirect('/admin/products');
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Ошибка: возможно, к категории привязаны товары.');
     }
 });
 
