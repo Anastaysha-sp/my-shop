@@ -3,8 +3,9 @@ const path = require('path');
 const session = require('express-session');
 const PgSession = require('connect-pg-simple')(session);
 const bcrypt = require('bcrypt');
-const { Op } = require('sequelize'); // Обязательно для фильтрации (stock > 0)
-const { sequelize, Customer, Product, Cart, CartItem, Category } = require('./models');
+const { Op } = require('sequelize'); 
+// Добавили Order и OrderItem
+const { sequelize, Customer, Product, Cart, CartItem, Category, Order, OrderItem } = require('./models');
 require('dotenv').config();
 
 const app = express();
@@ -15,7 +16,6 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Парсинг данных из форм и JSON (для AJAX)
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
@@ -23,7 +23,7 @@ app.use(express.json());
 app.use(session({
     store: new PgSession({
         conString: `postgres://${process.env.DB_USER}:${process.env.DB_PASSWORD}@${process.env.DB_HOST}:${process.env.DB_PORT}/${process.env.DB_NAME}`,
-        createTableIfMissing: true // <-- Чтобы таблица session создалась автоматически
+        createTableIfMissing: true
     }),
     secret: process.env.SESSION_SECRET,
     resave: false,
@@ -31,7 +31,7 @@ app.use(session({
     cookie: { maxAge: 30 * 24 * 60 * 60 * 1000 }
 }));
 
-// Передаём user и cartCount во все шаблоны
+// Глобальные переменные для шаблонов (user, cartCount)
 app.use(async (req, res, next) => {
     res.locals.user = req.session.user || null;
     res.locals.cartCount = 0;
@@ -48,45 +48,34 @@ app.use(async (req, res, next) => {
     next();
 });
 
-// === Страницы ===
+// === ГЛАВНАЯ ===
 app.get('/', (req, res) => {
     res.render('index', { title: 'Главная', activePage: 'home' });
 });
 
-// === КАТАЛОГ (4 этап: сортировка и фильтрация) ===
+// === КАТАЛОГ ===
 app.get('/catalog', async (req, res) => {
     try {
-        // Получаем параметры из URL (например, /catalog?sort=price_asc&category=1)
         const { sort, category } = req.query;
 
-        // Базовое условие: только активные товары И stock > 0 (в наличии)
         let whereClause = {
             is_active: true,
             stock: { [Op.gt]: 0 }
         };
 
-        // Фильтр по категории
         if (category) {
             whereClause.category_id = category;
         }
 
-        // Сортировка (по умолчанию: новые сначала)
         let orderClause = [['product_id', 'DESC']];
         
-        if (sort === 'name') {
-            orderClause = [['name', 'ASC']];
-        } else if (sort === 'price_asc') {
-            orderClause = [['price', 'ASC']];
-        } else if (sort === 'price_desc') {
-            orderClause = [['price', 'DESC']];
-        } else if (sort === 'year') {
-            orderClause = [['year', 'DESC']]; // Сначала новые года
-        }
+        if (sort === 'name') orderClause = [['name', 'ASC']];
+        else if (sort === 'price_asc') orderClause = [['price', 'ASC']];
+        else if (sort === 'price_desc') orderClause = [['price', 'DESC']];
+        else if (sort === 'year') orderClause = [['year', 'DESC']];
 
-        // Получаем категории для выпадающего списка
         const categories = await Category.findAll();
 
-        // Получаем товары
         const products = await Product.findAll({
             where: whereClause,
             order: orderClause,
@@ -107,14 +96,14 @@ app.get('/catalog', async (req, res) => {
     }
 });
 
-// === СТРАНИЦА ТОВАРА (4 этап) ===
+// === СТРАНИЦА ТОВАРА ===
 app.get('/product/:id', async (req, res) => {
     try {
         const product = await Product.findOne({
             where: { 
                 product_id: req.params.id, 
                 is_active: true,
-                stock: { [Op.gt]: 0 } // Показываем только если есть в наличии
+                stock: { [Op.gt]: 0 }
             },
             include: [{ model: Category }]
         });
@@ -134,6 +123,7 @@ app.get('/product/:id', async (req, res) => {
     }
 });
 
+// === КОНТАКТЫ ===
 app.get('/contacts', (req, res) => {
     res.render('contacts', { title: 'Контакты', activePage: 'contacts' });
 });
@@ -147,7 +137,6 @@ app.post('/register', async (req, res) => {
     try {
         const { name, surname, patronymic, login, email, password, password_repeat } = req.body;
 
-        // Серверная валидация
         const errors = {};
 
         const cyrillic = /^[А-Яа-яЁё\s\-]+$/;
@@ -180,7 +169,6 @@ app.post('/register', async (req, res) => {
             return res.status(400).json({ success: false, errors });
         }
 
-        // Проверка уникальности
         const existingLogin = await Customer.findOne({ where: { login } });
         if (existingLogin) {
             return res.status(400).json({ success: false, errors: { login: 'Логин уже занят' } });
@@ -190,7 +178,6 @@ app.post('/register', async (req, res) => {
             return res.status(400).json({ success: false, errors: { email: 'Email уже зарегистрирован' } });
         }
 
-        // Создание пользователя
         const password_hash = await bcrypt.hash(password, 10);
         const user = await Customer.create({
             name, surname,
@@ -198,13 +185,11 @@ app.post('/register', async (req, res) => {
             login, email, password_hash
         });
 
-        // Безопасное создание корзины (исправляет ошибку 500)
         await Cart.findOrCreate({
             where: { customer_id: user.customer_id },
             defaults: { customer_id: user.customer_id }
         });
 
-        // Автоматический вход
         req.session.user = {
             customer_id: user.customer_id,
             login: user.login,
@@ -241,7 +226,6 @@ app.post('/login', async (req, res) => {
             return res.status(400).json({ success: false, errors: { general: 'Неверный логин или пароль' } });
         }
 
-        // Безопасное создание/поиск корзины
         await Cart.findOrCreate({
             where: { customer_id: user.customer_id },
             defaults: { customer_id: user.customer_id }
@@ -265,7 +249,7 @@ app.get('/logout', (req, res) => {
     req.session.destroy(() => res.redirect('/'));
 });
 
-// === КОРЗИНА ===
+// === КОРЗИНА (Просмотр) ===
 app.get('/cart', async (req, res) => {
     if (!req.session.user) return res.redirect('/login');
 
@@ -285,9 +269,15 @@ app.get('/cart', async (req, res) => {
     res.render('cart', { title: 'Корзина', activePage: '', items, total });
 });
 
+// === ДОБАВЛЕНИЕ В КОРЗИНУ ===
 app.post('/cart/add/:productId', async (req, res) => {
     if (!req.session.user) return res.redirect('/login');
     const productId = parseInt(req.params.productId);
+
+    const product = await Product.findByPk(productId);
+    if (!product || product.stock <= 0) {
+        return res.redirect('/catalog'); // Если нет в наличии, просто возвращаем
+    }
 
     let cart = await Cart.findOne({ where: { customer_id: req.session.user.customer_id } });
     if (!cart) {
@@ -299,8 +289,10 @@ app.post('/cart/add/:productId', async (req, res) => {
     });
 
     if (existing) {
-        existing.quantity += 1;
-        await existing.save();
+        if (existing.quantity < product.stock) {
+            existing.quantity += 1;
+            await existing.save();
+        }
     } else {
         await CartItem.create({
             cart_id: cart.cart_id,
@@ -312,10 +304,103 @@ app.post('/cart/add/:productId', async (req, res) => {
     res.redirect('/cart');
 });
 
+// === ИЗМЕНЕНИЕ КОЛИЧЕСТВА (5 ЭТАП) ===
+app.post('/cart/increase/:id', async (req, res) => {
+    if (!req.session.user) return res.redirect('/login');
+    const cartItem = await CartItem.findByPk(req.params.id, { include: [Product] });
+    if (cartItem) {
+        // Проверка, чтобы не превысить наличие
+        if (cartItem.quantity < cartItem.Product.stock) {
+            cartItem.quantity += 1;
+            await cartItem.save();
+        }
+    }
+    res.redirect('/cart');
+});
+
+app.post('/cart/decrease/:id', async (req, res) => {
+    if (!req.session.user) return res.redirect('/login');
+    const cartItem = await CartItem.findByPk(req.params.id);
+    if (cartItem) {
+        if (cartItem.quantity > 1) {
+            cartItem.quantity -= 1;
+            await cartItem.save();
+        } else {
+            await cartItem.destroy(); // Если 1, то удаляем
+        }
+    }
+    res.redirect('/cart');
+});
+
+// === УДАЛЕНИЕ ИЗ КОРЗИНЫ ===
 app.post('/cart/remove/:id', async (req, res) => {
     if (!req.session.user) return res.redirect('/login');
     await CartItem.destroy({ where: { cart_item_id: req.params.id } });
     res.redirect('/cart');
+});
+
+// === ОФОРМЛЕНИЕ ЗАКАЗА (5 ЭТАП) ===
+app.get('/checkout', async (req, res) => {
+    if (!req.session.user) return res.redirect('/login');
+    
+    const cart = await Cart.findOne({ where: { customer_id: req.session.user.customer_id } });
+    const items = cart ? await CartItem.findAll({ where: { cart_id: cart.cart_id }, include: [Product] }) : [];
+    
+    if (items.length === 0) return res.redirect('/cart');
+    
+    const total = items.reduce((sum, item) => sum + parseFloat(item.Product.price) * item.quantity, 0);
+    
+    res.render('checkout', { title: 'Оформление заказа', activePage: '', total });
+});
+
+app.post('/checkout', async (req, res) => {
+    if (!req.session.user) return res.status(401).json({ success: false, error: 'Не авторизован' });
+    
+    try {
+        const { password } = req.body;
+        
+        const user = await Customer.findByPk(req.session.user.customer_id);
+        const match = await bcrypt.compare(password, user.password_hash);
+        
+        if (!match) {
+            return res.status(400).json({ success: false, error: 'Неверный пароль' });
+        }
+        
+        const cart = await Cart.findOne({ where: { customer_id: user.customer_id } });
+        const items = await CartItem.findAll({ where: { cart_id: cart.cart_id }, include: [Product] });
+        
+        if (items.length === 0) {
+            return res.status(400).json({ success: false, error: 'Корзина пуста' });
+        }
+        
+        const total = items.reduce((sum, item) => sum + parseFloat(item.Product.price) * item.quantity, 0);
+        
+        const order = await Order.create({
+            customer_id: user.customer_id,
+            status: 'new',
+            total_amount: total
+        });
+        
+        for (const item of items) {
+            await OrderItem.create({
+                order_id: order.order_id,
+                product_id: item.product_id,
+                quantity: item.quantity,
+                price: item.Product.price
+            });
+            
+            item.Product.stock -= item.quantity;
+            await item.Product.save();
+        }
+        
+        await CartItem.destroy({ where: { cart_id: cart.cart_id } });
+        
+        res.json({ success: true, redirect: '/' });
+        
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ success: false, error: 'Ошибка сервера' });
+    }
 });
 
 // === Запуск ===

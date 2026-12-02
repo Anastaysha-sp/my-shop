@@ -3,16 +3,14 @@
 <h1>Корзина</h1>
 
 <% if (items.length === 0) { %>
-    <p style="text-align:center; padding:40px;">
-        Ваша корзина пуста. <a href="/catalog">Перейти в каталог</a>
-    </p>
+    <p style="text-align:center; padding:40px;">Ваша корзина пуста. <a href="/catalog">Перейти в каталог</a></p>
 <% } else { %>
     <table class="cart-table">
         <thead>
             <tr>
                 <th>Товар</th>
                 <th>Цена</th>
-                <th>Кол-во</th>
+                <th>Количество</th>
                 <th>Сумма</th>
                 <th></th>
             </tr>
@@ -20,10 +18,24 @@
         <tbody>
             <% items.forEach(item => { %>
                 <tr>
-                    <td><%= item.Product.name %></td>
-                    <td><%= item.Product.price %> ₽</td>
-                    <td><%= item.quantity %></td>
-                    <td><%= (parseFloat(item.Product.price) * item.quantity).toFixed(2) %> ₽</td>
+                    <td>
+                        <a href="/product/<%= item.Product.product_id %>" style="color: var(--text-main); text-decoration: none; font-weight: 500;">
+                            <%= item.Product.name %>
+                        </a>
+                    </td>
+                    <td><%= parseFloat(item.Product.price).toFixed(0) %> ₽</td>
+                    <td>
+                        <div class="quantity-control">
+                            <form action="/cart/decrease/<%= item.cart_item_id %>" method="POST" style="display:inline;">
+                                <button type="submit" class="qty-btn">−</button>
+                            </form>
+                            <span class="qty-value"><%= item.quantity %></span>
+                            <form action="/cart/increase/<%= item.cart_item_id %>" method="POST" style="display:inline;">
+                                <button type="submit" class="qty-btn" <%= item.quantity >= item.Product.stock ? 'disabled' : '' %>>+</button>
+                            </form>
+                        </div>
+                    </td>
+                    <td><%= (parseFloat(item.Product.price) * item.quantity).toFixed(0) %> ₽</td>
                     <td>
                         <form action="/cart/remove/<%= item.cart_item_id %>" method="POST" style="display:inline">
                             <button type="submit" class="btn-remove">Удалить</button>
@@ -33,7 +45,11 @@
             <% }) %>
         </tbody>
     </table>
-    <div class="cart-total">Итого: <%= total.toFixed(2) %> ₽</div>
+    <div class="cart-total">Итого: <%= total.toFixed(0) %> ₽</div>
+    
+    <div style="text-align: center; margin-bottom: 60px;">
+        <a href="/checkout" class="btn-primary" style="display: inline-block; padding: 16px 40px; text-decoration: none; background: var(--accent); color: #fff; border-radius: var(--radius-sm); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Сформировать заказ</a>
+    </div>
 <% } %>
 
 <%- include('partials/footer') %>

@@ -1,0 +1,63 @@
+<%- include('partials/header') %>
+
+<h1>Оформление заказа</h1>
+
+<div class="auth-form" style="margin-top: 20px;">
+    <p style="text-align: center; font-size: 18px; margin-bottom: 20px;">Сумма к оплате: <strong style="color: var(--accent);"><%= total.toFixed(0) %> ₽</strong></p>
+    <p style="text-align: center; color: var(--text-muted); margin-bottom: 20px; font-size: 14px;">Для подтверждения заказа введите ваш пароль</p>
+
+    <form id="checkoutForm" novalidate>
+        <div class="form-group full-width">
+            <label>Пароль *</label>
+            <input type="password" name="password" id="password" required>
+            <span class="field-error" id="error-password"></span>
+        </div>
+        
+        <div class="field-error" id="error-general"></div>
+
+        <button type="submit" class="btn-primary" style="margin-top: 20px;">Сформировать заказ</button>
+    </form>
+</div>
+
+<script>
+document.getElementById('checkoutForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    document.querySelectorAll('.field-error').forEach(el => el.textContent = '');
+
+    const password = document.getElementById('password').value;
+    let hasError = false;
+
+    if (!password) {
+        document.getElementById('error-password').textContent = 'Введите пароль';
+        hasError = true;
+    }
+    if (hasError) return;
+
+    const btn = this.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    btn.textContent = 'Обработка...';
+
+    try {
+        const res = await fetch('/checkout', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password })
+        });
+        const result = await res.json();
+
+        if (result.success) {
+            window.location.href = result.redirect;
+        } else {
+            document.getElementById('error-general').textContent = result.error || 'Ошибка';
+            btn.disabled = false;
+            btn.textContent = 'Сформировать заказ';
+        }
+    } catch (err) {
+        document.getElementById('error-general').textContent = 'Ошибка сети';
+        btn.disabled = false;
+        btn.textContent = 'Сформировать заказ';
+    }
+});
+</script>
+
+<%- include('partials/footer') %>
