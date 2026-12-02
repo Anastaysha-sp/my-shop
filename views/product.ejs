@@ -1,0 +1,34 @@
+<%- include('partials/header') %>
+
+<div class="product-page">
+    <div class="product-details">
+        <div class="product-image-large">
+            <% if (product.image_url) { %>
+                <img src="<%= product.image_url %>" alt="<%= product.name %>">
+            <% } else { %>
+                <div class="no-image" style="font-size: 80px;">🌸</div>
+            <% } %>
+        </div>
+
+        <div class="product-info">
+            <h1><%= product.name %></h1>
+            <p class="product-price"><%= parseFloat(product.price).toFixed(0) %> ₽</p>
+
+            <div class="product-specs">
+                <h3>Характеристики</h3>
+                <ul>
+                    <li><span>Страна-производитель</span> <span><%= product.country || '—' %></span></li>
+                    <li><span>Год выпуска</span> <span><%= product.year || '—' %></span></li>
+                    <li><span>Модель</span> <span><%= product.model || '—' %></span></li>
+                    <li><span>Категория</span> <span><%= product.Category ? product.Category.name : '—' %></span></li>
+                </ul>
+            </div>
+
+            <form action="/cart/add/<%= product.product_id %>" method="POST">
+                <button type="submit" class="btn-large">В корзину</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

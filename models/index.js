@@ -43,11 +43,15 @@ const Product = sequelize.define('Product', {
     name: { type: DataTypes.STRING(255), allowNull: false },
     description: { type: DataTypes.TEXT },
     price: { type: DataTypes.DECIMAL(10, 2) },
-    volume_ml: { type: DataTypes.INTEGER },
-    skin_type: { type: DataTypes.STRING(20) },
+    volume_ml: { type: DataTypes.INTEGER }, // можно оставить, не мешает
+    skin_type: { type: DataTypes.STRING(20) }, // можно оставить
     image_url: { type: DataTypes.TEXT },
     stock: { type: DataTypes.INTEGER },
     is_active: { type: DataTypes.BOOLEAN, defaultValue: true },
+    // Новые поля
+    year: { type: DataTypes.INTEGER },
+    country: { type: DataTypes.STRING(100) },
+    model: { type: DataTypes.STRING(100) },
 }, { tableName: 'product', timestamps: false });
 
 const Cart = sequelize.define('Cart', {

@@ -1,546 +1,272 @@
-/* === Базовое === */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap');
 
 :root {
-  --pink-50:  #fff5f9;
-  --pink-100: #ffe4ef;
-  --pink-200: #ffc9de;
-  --pink-300: #ff9ec7;
-  --pink-400: #ff6fa8;
-  --pink-500: #e84a8a;
-  --pink-600: #c9326f;
-  --ink:      #2b1e26;
-  --muted:    #8a6f7d;
-  --white:    #ffffff;
-  --shadow:   0 10px 30px rgba(232, 74, 138, 0.12);
-  --radius:   16px;
+  --bg-color: #fafafa;
+  --surface: #ffffff;
+  --border: #eaeaea;
+  
+  /* Цвета текста */
+  --text-main: #1c1c1c;    /* Почти черный для заголовков */
+  --text-body: #404040;    /* Темно-серый для обычного текста */
+  --text-muted: #8c8c8c;   /* Светло-серый для второстепенного */
+  
+  /* Акценты */
+  --accent: #d94f8a; 
+  --accent-hover: #c03b74;
+  --accent-light: #fdf0f5;
+  
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+
+  --font-heading: 'Playfair Display', serif;
+  --font-body: 'Montserrat', sans-serif;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
-  font-family: 'Inter', sans-serif;
-  background: var(--pink-50);
-  color: var(--ink);
+  font-family: var(--font-body);
+  background-color: var(--bg-color);
+  color: var(--text-body);
+  font-size: 15px;
+  line-height: 1.6;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  -webkit-font-smoothing: antialiased;
   position: relative;
   overflow-x: hidden;
 }
 
-/* Декоративные круги на фоне */
+/* === Графические элементы на фоне === */
 body::before,
 body::after {
   content: '';
   position: fixed;
   border-radius: 50%;
   z-index: -1;
-  filter: blur(60px);
-  opacity: 0.55;
+  filter: blur(100px);
+  opacity: 0.4;
+  pointer-events: none;
 }
 body::before {
-  width: 420px; height: 420px;
-  background: radial-gradient(circle, var(--pink-200), transparent 70%);
-  top: -120px; left: -120px;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, var(--accent-light), transparent 70%);
+  top: -200px; left: -200px;
 }
 body::after {
-  width: 500px; height: 500px;
-  background: radial-gradient(circle, var(--pink-300), transparent 70%);
-  bottom: -180px; right: -180px;
+  width: 700px; height: 700px;
+  background: radial-gradient(circle, #f0e6ff, transparent 70%);
+  bottom: -300px; right: -200px;
 }
 
-main { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+main { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
 
 /* === Шапка === */
 header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 40px;
+  padding: 0 40px;
+  height: 80px;
   background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--pink-100);
+  border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
   z-index: 100;
 }
 
-.logo-container a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: var(--ink);
-}
-.logo-container img { width: 150px; height: 38px; }
-.site-name {
-  font-family: 'Playfair Display', serif;
-  font-size: 22px;
-  font-weight: 700;
-  background: linear-gradient(135deg, var(--pink-500), var(--pink-600));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.logo-container a { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.logo-container img { height: 36px; width: auto; }
+
+/* Логотип: Playfair, но без курсива */
+.site-name { 
+  font-family: var(--font-heading); 
+  font-size: 24px; 
+  font-weight: 600; 
+  color: var(--text-main);
+  letter-spacing: 0.5px;
 }
 
-nav ul { display: flex; list-style: none; gap: 8px; }
-nav ul li a {
-  text-decoration: none;
-  color: var(--muted);
-  font-weight: 500;
-  padding: 8px 14px;
-  border-radius: 999px;
-  transition: all 0.2s;
+/* Меню: Montserrat, 500 (средняя жирность) */
+nav ul { display: flex; list-style: none; gap: 32px; }
+nav ul li a { 
+  text-decoration: none; 
+  color: var(--text-body); 
+  font-weight: 500; 
+  font-size: 14px; 
+  transition: color 0.2s; 
+  padding: 8px 0; 
+  text-transform: uppercase; /* Делает меню аккуратнее */
+  letter-spacing: 0.5px;
 }
-nav ul li a:hover { color: var(--pink-500); background: var(--pink-50); }
-nav ul li a.active {
-  color: var(--white);
-  background: linear-gradient(135deg, var(--pink-400), var(--pink-500));
-  box-shadow: 0 4px 12px rgba(232, 74, 138, 0.3);
-}
+nav ul li a:hover, nav ul li a.active { color: var(--accent); }
 
-.auth-buttons { display: flex; align-items: center; gap: 10px; }
-.auth-buttons .btn {
-  text-decoration: none;
-  padding: 9px 18px;
-  border-radius: 999px;
-  border: 1.5px solid var(--pink-300);
-  color: var(--pink-500);
-  font-weight: 600;
-  transition: all 0.2s;
-}
-.auth-buttons .btn:hover { background: var(--pink-100); }
-.auth-buttons .btn-primary {
-  background: linear-gradient(135deg, var(--pink-400), var(--pink-500));
-  color: var(--white);
-  border-color: transparent;
-  box-shadow: 0 6px 18px rgba(232, 74, 138, 0.35);
-}
-.auth-buttons .btn-primary:hover { transform: translateY(-1px); }
-.user-name { font-weight: 600; color: var(--pink-600); }
-
-/* === Заголовки === */
-h1 {
-  font-family: 'Playfair Display', serif;
-  text-align: center;
-  font-size: 36px;
-  margin: 40px 0 16px;
-  color: var(--ink);
-}
-h1::after {
-  content: '';
-  display: block;
-  width: 60px; height: 4px;
-  margin: 10px auto 0;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--pink-300), var(--pink-500));
-}
-
-p { color: var(--muted); }
-
-/* === Hero (главный баннер) === */
-.hero {
-  text-align: center;
-  padding: 70px 30px;
-  margin-top: 30px;
-  border-radius: 28px;
-  background:
-    radial-gradient(circle at 20% 20%, var(--pink-100), transparent 60%),
-    radial-gradient(circle at 80% 80%, var(--pink-200), transparent 60%),
-    linear-gradient(135deg, var(--white), var(--pink-50));
-  box-shadow: var(--shadow);
-  position: relative;
-  overflow: hidden;
-}
-.hero::before {
-  content: '🌷';
-  position: absolute;
-  font-size: 120px;
-  opacity: 0.15;
-  top: -10px; left: 30px;
-  transform: rotate(-15deg);
-}
-.hero::after {
-  content: '✨';
-  position: absolute;
-  font-size: 100px;
-  opacity: 0.15;
-  bottom: -10px; right: 30px;
-}
-.hero h1 { margin: 0 0 12px; font-size: 44px; }
-.hero p { font-size: 18px; }
-
-/* === Слайдер === */
-/* === Слайдер === */
-.slider-container {
-    max-width: 1000px;
-    margin: 40px auto;
-    position: relative;
-    border-radius: var(--radius);
-    overflow: hidden;
-    box-shadow: var(--shadow);
-    background: var(--pink-100); /* На случай, если картинка не загрузится */
-}
-
-/* Скрываем все слайды по умолчанию */
-.slide { 
-    display: none; 
-    position: relative;
-}
-
-/* Делаем картинку на весь слайд */
-.slide img {
-    width: 100%;
-    height: 420px;       /* Высота слайдера */
-    object-fit: cover;   /* Картинка заполняет блок, не искажаясь */
-    display: block;
-}
-
-/* Текст поверх картинки */
-.slide-text {
-    position: absolute;
-    bottom: 40px;
-    left: 40px;
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(8px);
-    color: var(--pink-600);
-    padding: 14px 24px;
-    border-radius: 12px;
-    font-family: 'Playfair Display', serif;
-    font-size: 24px;
-    font-weight: 700;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-}
-
-/* Кнопки-стрелки */
-.prev, .next {
-    cursor: pointer;
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 48px; 
-    height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.9);
-    color: var(--pink-500);
-    font-size: 20px;
-    font-weight: bold;
-    user-select: none;
-    transition: all 0.2s;
-    border: none;
-    z-index: 10;
-}
-.prev { left: 16px; } 
-.next { right: 16px; }
-
-.prev:hover, .next:hover { 
-    background: var(--white); 
-    transform: translateY(-50%) scale(1.1); 
-}
-
-/* === Формы === */
-/* === Формы === */
-.auth-form {
-    max-width: 560px; /* Чуть шире, чтобы влезли 2 колонки */
-    margin: 20px auto 50px;
-    padding: 32px 36px;
-    background: var(--white);
-    border-radius: 20px;
-    box-shadow: 0 10px 40px rgba(232, 74, 138, 0.12);
-    border: 1px solid var(--pink-100);
-}
-
-/* Сетка для полей */
-.form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr; /* Две колонки */
-    gap: 16px 20px; /* Отступ между строками и колонками */
-    margin-bottom: 20px;
-}
-
-/* Поля, которые занимают всю ширину (логин, email, пароли) */
-.form-group.full-width {
-    grid-column: 1 / -1;
-}
-
-.form-group {
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    margin-bottom: 0; /* Убираем лишний отступ, его задаёт grid gap */
-}
-
-.form-group label {
-    margin-bottom: 6px;
-    font-weight: 600;
-    color: var(--ink);
-    font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.form-group input {
-    width: 100%;
-    padding: 12px 14px;
-    border: 1.5px solid var(--pink-100);
-    border-radius: 10px;
-    font-size: 15px;
-    font-family: inherit;
-    transition: all 0.2s;
-    background: var(--pink-50);
-    color: var(--ink);
-}
-
-.form-group input:focus {
-    outline: none;
-    border-color: var(--pink-400);
-    background: var(--white);
-    box-shadow: 0 0 0 4px rgba(255, 111, 168, 0.15);
-}
-
-/* Ошибки */
-.field-error {
-    color: #e84a8a;
-    font-size: 12px;
-    margin-top: 4px;
-    min-height: 0; /* Убираем пустоту, если ошибки нет */
-    display: none; /* Скрываем пустые ошибки */
-    line-height: 1.2;
-}
-
-.field-error:not(:empty) {
-    display: block; /* Показываем, только если есть текст */
-    animation: fadeIn 0.2s ease-in-out;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(-3px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-/* Чекбокс правил */
-.checkbox-group {
-    grid-column: 1 / -1;
-    margin-top: 4px;
-    margin-bottom: 8px;
-}
-
-.checkbox-group label {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 14px;
-    font-weight: 400;
-    text-transform: none;
-    letter-spacing: 0;
-    cursor: pointer;
-    color: var(--muted);
-}
-
-.checkbox-group input[type="checkbox"] {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--pink-500);
-    cursor: pointer;
-    margin: 0;
-    flex-shrink: 0;
-}
-
-/* Кнопка */
-.auth-form .btn-primary {
-    width: 100%;
-    padding: 14px;
-    border: none;
-    border-radius: 12px;
-    background: linear-gradient(135deg, var(--pink-400), var(--pink-500));
-    color: var(--white);
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    box-shadow: 0 8px 20px rgba(232, 74, 138, 0.3);
-    transition: all 0.2s;
-    margin-top: 8px;
-}
-
-.auth-form .btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 25px rgba(232, 74, 138, 0.4);
-}
-
-.auth-form .btn-primary:active {
-    transform: translateY(0);
-}
-
-/* Общие ошибки (серверные) */
-#error-general {
-    grid-column: 1 / -1;
-    text-align: center;
-    background: #ffe4ef;
-    padding: 10px;
-    border-radius: 8px;
-    border: 1px solid var(--pink-200);
-    margin-bottom: 12px;
-    font-weight: 500;
-}
-
-#error-general:empty {
-    display: none;
-}
-
-/* Ссылки под формой */
-.auth-form + p {
-    text-align: center;
-    margin-top: 20px;
-    font-size: 14px;
-}
-
-/* Мобильная адаптация */
-@media (max-width: 600px) {
-    .form-grid {
-        grid-template-columns: 1fr; /* На телефоне — одна колонка */
-    }
-    .auth-form {
-        padding: 24px 20px;
-    }
-}
-
-/* === Каталог === */
-.product-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 24px;
-  padding: 24px 0 60px;
-}
-.product-card {
-  background: var(--white);
-  padding: 24px 20px;
-  border-radius: var(--radius);
-  box-shadow: 0 6px 20px rgba(232, 74, 138, 0.08);
-  border: 1px solid var(--pink-100);
-  text-align: center;
-  transition: all 0.25s;
-  position: relative;
-  overflow: hidden;
-}
-.product-card::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 5px;
-  background: linear-gradient(90deg, var(--pink-300), var(--pink-500));
-}
-.product-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 14px 30px rgba(232, 74, 138, 0.18);
-}
-.product-card h3 {
-  font-family: 'Playfair Display', serif;
-  font-size: 20px;
-  margin-bottom: 8px;
-}
-.product-card p { font-size: 14px; margin-bottom: 10px; }
-.product-card .price {
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--pink-500);
-  margin: 12px 0;
-}
-.product-card .btn {
-  display: inline-block;
-  padding: 10px 22px;
-  border: none;
-  border-radius: 999px;
-  background: linear-gradient(135deg, var(--pink-400), var(--pink-500));
-  color: var(--white);
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 6px 16px rgba(232, 74, 138, 0.3);
-  transition: all 0.2s;
-  font-family: inherit;
-  font-size: 14px;
-}
-.product-card .btn:hover { transform: translateY(-2px); }
-
-/* === Корзина === */
-.cart-table {
-  width: 100%;
-  max-width: 900px;
-  margin: 24px auto 40px;
-  background: var(--white);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  border-collapse: separate;
-  border-spacing: 0;
-  overflow: hidden;
-}
-.cart-table th {
-  background: var(--pink-100);
-  color: var(--pink-600);
-  font-weight: 600;
-  padding: 16px;
-  text-align: center;
-  font-size: 14px;
+/* Кнопки в шапке */
+.auth-buttons { display: flex; align-items: center; gap: 16px; }
+.auth-buttons .btn { 
+  text-decoration: none; 
+  padding: 10px 20px; 
+  border-radius: var(--radius-sm); 
+  font-size: 13px; 
+  font-weight: 600; 
+  transition: all 0.2s; 
+  border: 1px solid transparent; 
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
-.cart-table td {
-  padding: 16px;
-  border-bottom: 1px solid var(--pink-50);
-  text-align: center;
+.auth-buttons .btn:not(.btn-primary) { color: var(--text-main); border-color: var(--border); }
+.auth-buttons .btn:not(.btn-primary):hover { background: var(--bg-color); }
+.auth-buttons .btn-primary { background: var(--accent); color: var(--surface); }
+.auth-buttons .btn-primary:hover { background: var(--accent-hover); }
+.user-name { font-size: 14px; font-weight: 500; color: var(--text-main); }
+
+/* === Заголовки === */
+h1 { 
+  font-family: var(--font-heading); 
+  font-size: 36px; 
+  margin: 48px 0 32px; 
+  text-align: center; 
+  font-weight: 500; 
+  font-style: italic; 
+  color: var(--text-main);
 }
+
+/* === Hero (Баннер) === */
+.hero {
+  background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(253,240,245,0.5));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 80px 40px;
+  text-align: center;
+  margin-top: 24px;
+  backdrop-filter: blur(10px);
+}
+.hero h1 { margin: 0 0 16px; font-size: 42px; }
+.hero p { color: var(--text-muted); font-size: 16px; }
+
+/* === Слайдер === */
+.slider-container { max-width: 100%; margin: 40px auto; border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
+.slide { display: none; position: relative; }
+.slide img { width: 100%; height: 400px; object-fit: cover; display: block; }
+.slide-text { position: absolute; bottom: 0; left: 0; right: 0; padding: 60px 40px 40px; background: linear-gradient(to top, rgba(0,0,0,0.7), transparent); color: #fff; font-family: var(--font-heading); font-size: 32px; }
+.prev, .next { cursor: pointer; position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.9); border-radius: 50%; color: #000; border: none; font-size: 18px; z-index: 10; }
+.prev { left: 20px; } .next { right: 20px; }
+
+/* === Формы === */
+.auth-form { max-width: 560px; margin: 0 auto 60px; padding: 40px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.form-group { display: flex; flex-direction: column; }
+.form-group.full-width { grid-column: 1 / -1; }
+.form-group label { font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--text-main); }
+.form-group input { padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; font-family: var(--font-body); transition: border-color 0.2s; background: var(--surface); color: var(--text-main); }
+.form-group input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+.field-error { color: var(--accent); font-size: 12px; margin-top: 6px; display: none; font-weight: 500; }
+.field-error:not(:empty) { display: block; }
+.checkbox-group { grid-column: 1 / -1; margin: 10px 0; }
+.checkbox-group label { display: flex; align-items: center; gap: 10px; font-weight: 400; cursor: pointer; }
+.checkbox-group input { width: 16px; height: 16px; accent-color: var(--accent); }
+.auth-form .btn-primary { width: 100%; padding: 14px; background: var(--accent); color: var(--surface); border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.2s; margin-top: 10px; text-transform: uppercase; letter-spacing: 0.5px;}
+.auth-form .btn-primary:hover { background: var(--accent-hover); }
+#error-general { grid-column: 1 / -1; color: var(--accent); background: var(--accent-light); padding: 12px; border-radius: var(--radius-sm); font-size: 14px; text-align: center; font-weight: 500;}
+#error-general:empty { display: none; }
+.auth-form + p { text-align: center; margin-top: 20px; font-size: 14px; color: var(--text-muted); }
+.auth-form + p a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+/* === Панель фильтров === */
+.catalog-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+.filter-form { display: flex; gap: 16px; align-items: center; }
+.filter-form select { padding: 10px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: var(--font-body); font-size: 14px; font-weight: 500; color: var(--text-main); background: var(--surface); cursor: pointer; outline: none; appearance: none; background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23131313%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E"); background-repeat: no-repeat; background-position: right 12px top 50%; background-size: 10px auto; padding-right: 32px; }
+.btn-filter { padding: 10px 20px; background: var(--text-main); color: var(--surface); border: none; border-radius: var(--radius-sm); font-weight: 600; cursor: pointer; font-size: 13px; transition: background 0.2s; text-transform: uppercase; letter-spacing: 0.5px;}
+.btn-filter:hover { background: #000; }
+
+/* === Каталог (Сетка товаров) === */
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 32px; padding: 0 0 60px; }
+.product-card-link { text-decoration: none; color: inherit; display: flex; flex-direction: column; }
+.product-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; display: flex; flex-direction: column; height: 100%; }
+.product-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--accent); }
+.product-image { width: 100%; aspect-ratio: 1 / 1; background: var(--bg-color); display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--border); overflow: hidden; }
+.product-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+.product-card:hover .product-image img { transform: scale(1.05); }
+.no-image { font-size: 40px; opacity: 0.2; }
+
+.product-info-card { padding: 20px; display: flex; flex-direction: column; flex: 1; }
+
+/* Названия товаров: Playfair без курсива, но с засечками */
+.product-info-card h3 { 
+  font-family: var(--font-heading); 
+  font-size: 20px; 
+  font-weight: 500;
+  margin-bottom: 8px; 
+  line-height: 1.3; 
+  color: var(--text-main); 
+}
+
+/* Цена: Playfair, розовая, жирная */
+.product-info-card .price { 
+  font-family: var(--font-heading);
+  font-size: 20px; 
+  font-weight: 600; 
+  color: var(--accent); 
+  margin-top: auto; 
+}
+
+/* === Страница товара === */
+.product-page { max-width: 1000px; margin: 48px auto 80px; }
+.product-details { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+.product-image-large { width: 100%; aspect-ratio: 4 / 5; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.product-image-large img { width: 100%; height: 100%; object-fit: cover; }
+
+.product-info h1 { 
+  text-align: left; 
+  margin: 0 0 12px; 
+  font-size: 32px; 
+  font-style: normal; 
+}
+
+.product-price { 
+  font-family: var(--font-heading);
+  font-size: 28px; 
+  font-weight: 600; 
+  color: var(--accent); 
+  margin-bottom: 32px; 
+  padding-bottom: 24px; 
+  border-bottom: 1px solid var(--border); 
+}
+
+.product-specs { margin-bottom: 32px; }
+.product-specs h3 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 16px; }
+.product-specs ul { list-style: none; border-top: 1px solid var(--border); }
+.product-specs li { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.product-specs li span:first-child { color: var(--text-muted); }
+.product-specs li span:last-child { font-weight: 500; color: var(--text-main); }
+
+.btn-large { width: 100%; padding: 16px; background: var(--accent); color: var(--surface); border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.2s; text-transform: uppercase; letter-spacing: 0.5px; }
+.btn-large:hover { background: var(--accent-hover); }
+
+/* === Корзина === */
+.cart-table { width: 100%; margin: 0 0 40px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); border-collapse: collapse; }
+.cart-table th { background: var(--bg-color); padding: 16px; text-align: left; font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+.cart-table td { padding: 16px; border-bottom: 1px solid var(--border); font-size: 15px; }
 .cart-table tr:last-child td { border-bottom: none; }
-.btn-remove {
-  background: var(--white);
-  color: var(--pink-500);
-  border: 1.5px solid var(--pink-300);
-  padding: 8px 16px;
-  border-radius: 999px;
-  cursor: pointer;
-  font-weight: 600;
-  transition: all 0.2s;
-}
-.btn-remove:hover { background: var(--pink-500); color: var(--white); }
-.cart-total {
-  text-align: center;
-  font-family: 'Playfair Display', serif;
-  font-size: 28px;
-  color: var(--pink-600);
-  margin: 10px 0 50px;
-}
+.btn-remove { background: none; border: 1px solid var(--border); padding: 8px 14px; border-radius: var(--radius-sm); cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s; color: var(--text-muted); }
+.btn-remove:hover { border-color: var(--accent); color: var(--accent); }
+.cart-total { text-align: right; font-family: var(--font-heading); font-size: 28px; font-weight: 600; margin-bottom: 60px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--text-main); }
 
 /* === Подвал === */
-footer {
-  text-align: center;
-  padding: 30px 20px;
-  color: var(--muted);
-  font-size: 14px;
-  border-top: 1px solid var(--pink-100);
-  background: rgba(255, 255, 255, 0.6);
-  margin-top: auto;
-}
+footer { text-align: center; padding: 24px; font-size: 13px; color: var(--text-muted); border-top: 1px solid var(--border); background: var(--surface); }
 
-.field-error {
-    display: block;
-    color: #e84a8a;
-    font-size: 13px;
-    margin-top: 4px;
-    min-height: 16px;
-}
-.form-group input.invalid {
-    border-color: #e84a8a;
-    background: #fff5f9;
-}
-.checkbox-group label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 14px;
-    cursor: pointer;
-}
-.checkbox-group input[type="checkbox"] {
-    width: auto;
+/* Адаптация */
+@media (max-width: 768px) {
+  header { padding: 0 20px; height: auto; padding-bottom: 16px; flex-direction: column; gap: 16px; }
+  nav ul { gap: 16px; flex-wrap: wrap; justify-content: center;}
+  .form-grid { grid-template-columns: 1fr; }
+  .product-details { grid-template-columns: 1fr; gap: 32px; }
+  .product-image-large { aspect-ratio: 1 / 1; }
+  .catalog-controls { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .filter-form { flex-direction: column; width: 100%; }
+  .filter-form select { width: 100%; }
 }
