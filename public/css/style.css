@@ -73,7 +73,7 @@ header {
   text-decoration: none;
   color: var(--ink);
 }
-.logo-container img { width: 38px; height: 38px; }
+.logo-container img { width: 150px; height: 38px; }
 .site-name {
   font-family: 'Playfair Display', serif;
   font-size: 22px;
@@ -172,64 +172,75 @@ p { color: var(--muted); }
 .hero p { font-size: 18px; }
 
 /* === Слайдер === */
+/* === Слайдер === */
 .slider-container {
-  max-width: 1000px;
-  margin: 40px auto;
-  position: relative;
-  border-radius: var(--radius);
-  overflow: hidden;
-  box-shadow: var(--shadow);
+    max-width: 1000px;
+    margin: 40px auto;
+    position: relative;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    background: var(--pink-100); /* На случай, если картинка не загрузится */
 }
-.slide { display: none; }
-.slide-placeholder {
-  height: 420px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: var(--white);
-  font-family: 'Playfair Display', serif;
-  font-size: 34px;
-  text-align: center;
-  padding: 20px;
-  position: relative;
+
+/* Скрываем все слайды по умолчанию */
+.slide { 
+    display: none; 
+    position: relative;
 }
-.slide:nth-child(1) .slide-placeholder {
-  background: linear-gradient(135deg, #ff9ec7, #e84a8a);
+
+/* Делаем картинку на весь слайд */
+.slide img {
+    width: 100%;
+    height: 420px;       /* Высота слайдера */
+    object-fit: cover;   /* Картинка заполняет блок, не искажаясь */
+    display: block;
 }
-.slide:nth-child(2) .slide-placeholder {
-  background: linear-gradient(135deg, #ffb6d5, #c9326f);
+
+/* Текст поверх картинки */
+.slide-text {
+    position: absolute;
+    bottom: 40px;
+    left: 40px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(8px);
+    color: var(--pink-600);
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 700;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
 }
-.slide:nth-child(3) .slide-placeholder {
-  background: linear-gradient(135deg, #ffc9de, #ff6fa8);
-}
-.slide-placeholder small {
-  display: block;
-  font-family: 'Inter', sans-serif;
-  font-size: 16px;
-  margin-top: 10px;
-  opacity: 0.9;
-}
+
+/* Кнопки-стрелки */
 .prev, .next {
-  cursor: pointer;
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 48px; height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
-  color: var(--pink-500);
-  font-size: 20px;
-  font-weight: bold;
-  user-select: none;
-  transition: all 0.2s;
-  border: none;
+    cursor: pointer;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 48px; 
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--pink-500);
+    font-size: 20px;
+    font-weight: bold;
+    user-select: none;
+    transition: all 0.2s;
+    border: none;
+    z-index: 10;
 }
-.prev { left: 16px; } .next { right: 16px; }
-.prev:hover, .next:hover { background: var(--white); transform: translateY(-50%) scale(1.1); }
+.prev { left: 16px; } 
+.next { right: 16px; }
+
+.prev:hover, .next:hover { 
+    background: var(--white); 
+    transform: translateY(-50%) scale(1.1); 
+}
 
 /* === Формы === */
 .auth-form {
