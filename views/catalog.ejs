@@ -1,0 +1,22 @@
+<%- include('partials/header') %>
+
+<h1>Каталог товаров</h1>
+
+<% if (products.length === 0) { %>
+    <p style="text-align:center; padding:40px;">Товаров пока нет. Запустите <code>node seed.js</code></p>
+<% } else { %>
+    <div class="product-grid">
+        <% products.forEach(product => { %>
+            <div class="product-card">
+                <h3><%= product.name %></h3>
+                <p><%= product.description %></p>
+                <p class="price"><%= product.price %> ₽</p>
+                <form action="/cart/add/<%= product.product_id %>" method="POST">
+                    <button type="submit" class="btn btn-primary">В корзину</button>
+                </form>
+            </div>
+        <% }) %>
+    </div>
+<% } %>
+
+<%- include('partials/footer') %>

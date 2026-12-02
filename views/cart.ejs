@@ -1,0 +1,39 @@
+<%- include('partials/header') %>
+
+<h1>Корзина</h1>
+
+<% if (items.length === 0) { %>
+    <p style="text-align:center; padding:40px;">
+        Ваша корзина пуста. <a href="/catalog">Перейти в каталог</a>
+    </p>
+<% } else { %>
+    <table class="cart-table">
+        <thead>
+            <tr>
+                <th>Товар</th>
+                <th>Цена</th>
+                <th>Кол-во</th>
+                <th>Сумма</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            <% items.forEach(item => { %>
+                <tr>
+                    <td><%= item.Product.name %></td>
+                    <td><%= item.Product.price %> ₽</td>
+                    <td><%= item.quantity %></td>
+                    <td><%= (parseFloat(item.Product.price) * item.quantity).toFixed(2) %> ₽</td>
+                    <td>
+                        <form action="/cart/remove/<%= item.cart_item_id %>" method="POST" style="display:inline">
+                            <button type="submit" class="btn-remove">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+            <% }) %>
+        </tbody>
+    </table>
+    <h2 style="text-align:center;">Итого: <%= total.toFixed(2) %> ₽</h2>
+<% } %>
+
+<%- include('partials/footer') %>

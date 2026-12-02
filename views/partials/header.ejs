@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header>
+    <div class="logo-container">
+        <a href="/">
+            <span class="logo">🛍️</span>
+            <span class="site-name">Мой Магазин</span>
+        </a>
+    </div>
+
+    <nav>
+        <ul>
+            <li><a href="/" class="<%= activePage === 'home' ? 'active' : '' %>">Главная</a></li>
+            <li><a href="/catalog" class="<%= activePage === 'catalog' ? 'active' : '' %>">Каталог</a></li>
+            <li><a href="/contacts" class="<%= activePage === 'contacts' ? 'active' : '' %>">Контакты</a></li>
+            <li><a href="/cart">🛒 Корзина (<%= cartCount %>)</a></li>
+        </ul>
+    </nav>
+
+    <div class="auth-buttons">
+        <% if (user) { %>
+            <span class="user-name">Привет, <%= user.first_name || user.email %>!</span>
+            <a href="/logout" class="btn">Выйти</a>
+        <% } else { %>
+            <a href="/login" class="btn">Войти</a>
+            <a href="/register" class="btn btn-primary">Регистрация</a>
+        <% } %>
+    </div>
+</header>
+<main>
