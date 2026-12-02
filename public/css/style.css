@@ -301,3 +301,118 @@ footer { text-align: center; padding: 24px; font-size: 13px; color: var(--text-m
     font-weight: 600;
     font-size: 14px;
 }
+
+/* === Личный кабинет === */
+.profile-container { max-width: 900px; margin: 0 auto 60px; }
+.profile-header { margin-bottom: 40px; text-align: center; }
+.profile-header h2 { font-family: var(--font-heading); font-size: 28px; margin-bottom: 8px; }
+.profile-header p { color: var(--text-muted); }
+
+.orders-list { display: flex; flex-direction: column; gap: 20px; }
+
+.order-card { 
+    background: var(--surface); 
+    border: 1px solid var(--border); 
+    border-radius: var(--radius-md); 
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+}
+
+.order-header { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    padding: 16px 20px; 
+    background: var(--bg-color); 
+    border-bottom: 1px solid var(--border); 
+}
+.order-id { font-weight: 600; margin-right: 16px; }
+.order-date { color: var(--text-muted); font-size: 14px; }
+
+.status-badge { 
+    padding: 4px 12px; 
+    border-radius: 20px; 
+    font-size: 12px; 
+    font-weight: 600; 
+    text-transform: uppercase; 
+}
+.status-new { background: var(--accent-light); color: var(--accent); }
+
+.order-items { padding: 16px 20px; }
+.order-item { 
+    display: flex; 
+    justify-content: space-between; 
+    padding: 10px 0; 
+    border-bottom: 1px dashed var(--border); 
+    font-size: 14px;
+}
+.order-item:last-child { border-bottom: none; }
+.item-name { flex: 1; }
+.item-qty { width: 80px; text-align: center; color: var(--text-muted); }
+.item-price { width: 100px; text-align: right; font-weight: 500; }
+
+.order-footer { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    padding: 16px 20px; 
+    border-top: 1px solid var(--border); 
+    background: var(--surface);
+}
+.order-total { font-family: var(--font-heading); font-size: 18px; }
+
+.empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+
+/* === Контакты === */
+.contacts-page { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; 
+    gap: 40px; 
+    margin-bottom: 60px; 
+}
+.contacts-info h2, .contacts-map h2 { 
+    font-family: var(--font-heading); 
+    font-size: 24px; 
+    margin-bottom: 24px; 
+    border-bottom: 1px solid var(--border); 
+    padding-bottom: 12px; 
+}
+.contact-item { 
+    display: flex; 
+    gap: 16px; 
+    margin-bottom: 24px; 
+}
+.contact-icon { font-size: 24px; }
+.contact-item strong { display: block; margin-bottom: 4px; font-size: 15px; }
+.contact-item p { color: var(--text-muted); font-size: 15px; margin: 0; }
+.contact-item a { color: var(--accent); text-decoration: none; }
+.contact-item a:hover { text-decoration: underline; }
+
+.map-container { 
+    border: 1px solid var(--border); 
+    border-radius: var(--radius-sm); 
+    padding: 10px; 
+    background: var(--surface); 
+}
+.map-container img { display: block; border-radius: 2px; }
+
+/* Адаптация для мобильных */
+@media (max-width: 768px) {
+    .contacts-page { grid-template-columns: 1fr; }
+    .order-item { font-size: 13px; }
+    .item-qty { width: 60px; }
+}
+
+/* Кнопка личного кабинета */
+.auth-buttons .btn-profile {
+    border-color: var(--accent);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.auth-buttons .btn-profile:hover {
+    background: var(--accent);
+    color: var(--surface);
+}

@@ -1,0 +1,61 @@
+<%- include('partials/header') %>
+
+<h1>Личный кабинет</h1>
+
+<div class="profile-container">
+    <div class="profile-header">
+        <h2>Здравствуйте, <%= user.name || user.login %>!</h2>
+        <p>Здесь вы можете посмотреть историю ваших заказов.</p>
+    </div>
+
+    <% if (orders.length === 0) { %>
+        <div class="empty-state">
+            <p>У вас пока нет заказов.</p>
+            <a href="/catalog" class="btn-primary" style="display:inline-block; padding:12px 24px; text-decoration:none; margin-top:20px;">Перейти в каталог</a>
+        </div>
+    <% } else { %>
+        <div class="orders-list">
+            <% orders.forEach(order => { %>
+                <div class="order-card">
+                    <div class="order-header">
+                        <div>
+                            <span class="order-id">Заказ №<%= order.order_id %></span>
+                            <span class="order-date"><%= new Date(order.created_at || Date.now()).toLocaleDateString('ru-RU') %></span>
+                        </div>
+                        <div class="order-status">
+                            <!-- Выводим статус красиво -->
+                            <span class="status-badge status-<%= order.status %>">
+                                <%= order.status === 'new' ? 'Новый' : order.status %>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="order-items">
+                        <% order.OrderItems.forEach(item => { %>
+                            <div class="order-item">
+                                <span class="item-name"><%= item.Product ? item.Product.name : 'Товар удален' %></span>
+                                <span class="item-qty"><%= item.quantity %> шт.</span>
+                                <span class="item-price"><%= (parseFloat(item.price) * item.quantity).toFixed(0) %> ₽</span>
+                            </div>
+                        <% }) %>
+                    </div>
+
+                    <div class="order-footer">
+                        <div class="order-total">
+                            <strong>Итого:</strong> <%= parseFloat(order.total_amount).toFixed(0) %> ₽
+                        </div>
+                        
+                        <!-- Кнопка удаления доступна только для статуса "new" -->
+                        <% if (order.status === 'new') { %>
+                            <form action="/profile/delete-order/<%= order.order_id %>" method="POST" style="margin:0;">
+                                <button type="submit" class="btn-remove">Отменить заказ</button>
+                            </form>
+                        <% } %>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    <% } %>
+</div>
+
+<%- include('partials/footer') %>

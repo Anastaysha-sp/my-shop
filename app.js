@@ -403,6 +403,61 @@ app.post('/checkout', async (req, res) => {
     }
 });
 
+// === ЛИЧНЫЙ КАБИНЕТ (6 ЭТАП) ===
+app.get('/profile', async (req, res) => {
+    if (!req.session.user) return res.redirect('/login');
+
+    try {
+        // Получаем заказы пользователя с привязкой к товарам
+        const orders = await Order.findAll({
+            where: { customer_id: req.session.user.customer_id },
+            include: [{
+                model: OrderItem,
+                include: [{ model: Product }]
+            }],
+            order: [['order_id', 'DESC']] // Новые сверху
+        });
+
+        res.render('profile', {
+            title: 'Личный кабинет',
+            activePage: 'profile',
+            orders
+        });
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Ошибка сервера');
+    }
+});
+
+// === УДАЛЕНИЕ НОВОГО ЗАКАЗА ===
+app.post('/profile/delete-order/:id', async (req, res) => {
+    if (!req.session.user) return res.redirect('/login');
+
+    try {
+        const orderId = req.params.id;
+
+        // Ищем заказ, принадлежащий текущему пользователю, и чтобы статус был 'new'
+        const order = await Order.findOne({
+            where: {
+                order_id: orderId,
+                customer_id: req.session.user.customer_id,
+                status: 'new'
+            }
+        });
+
+        if (order) {
+            // Удаляем сначала позиции заказа, потом сам заказ
+            await OrderItem.destroy({ where: { order_id: order.order_id } });
+            await order.destroy();
+        }
+
+        res.redirect('/profile');
+    } catch (err) {
+        console.error(err);
+        res.redirect('/profile');
+    }
+});
+
 // === Запуск ===
 sequelize.authenticate()
     .then(() => {

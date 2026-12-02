@@ -1,8 +1,52 @@
 <%- include('partials/header') %>
 
 <h1>Контакты</h1>
-<p>Адрес: г. Москва, ул. Примерная, д. 1</p>
-<p>Телефон: +7 (999) 123-45-67</p>
-<p>Email: info@myshop.ru</p>
+
+<div class="contacts-page">
+    <div class="contacts-info">
+        <h2>Наш адрес и реквизиты</h2>
+        
+        <div class="contact-item">
+            <span class="contact-icon">📍</span>
+            <div>
+                <strong>Физический адрес:</strong>
+                <p>г. Москва, ул. Тверская, д. 15, офис 301</p>
+            </div>
+        </div>
+
+        <div class="contact-item">
+            <span class="contact-icon">📞</span>
+            <div>
+                <strong>Телефон:</strong>
+                <p><a href="tel:+79991234567">+7 (999) 123-45-67</a></p>
+            </div>
+        </div>
+
+        <div class="contact-item">
+            <span class="contact-icon">✉️</span>
+            <div>
+                <strong>Email:</strong>
+                <p><a href="mailto:info@petalglow.ru">info@petalglow.ru</a></p>
+            </div>
+        </div>
+
+        <div class="contact-item">
+            <span class="contact-icon">🕒</span>
+            <div>
+                <strong>Режим работы:</strong>
+                <p>Пн-Пт: с 10:00 до 20:00<br>Сб-Вс: с 11:00 до 18:00</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="contacts-map">
+        <h2>Как нас найти</h2>
+        <div class="map-container">
+            <!-- Вставь сюда картинку карты из Яндекс.Карт или Google Maps -->
+            <img src="/images/map.jpg" alt="Карта проезда" style="width:100%; border-radius: var(--radius-sm);">
+            <p style="text-align:center; color:var(--text-muted); margin-top:10px; font-size:13px;">Схема проезда (5 минут от м. Тверская)</p>
+        </div>
+    </div>
+</div>
 
 <%- include('partials/footer') %>
