@@ -1,32 +1,153 @@
 <%- include('partials/header') %>
 
 <h1>Регистрация</h1>
-<% if (error) { %><p class="error"><%= error %></p><% } %>
 
-<form action="/register" method="POST" class="auth-form">
+<form id="registerForm" class="auth-form" novalidate>
     <div class="form-group">
-        <label>Email:</label>
-        <input type="email" name="email" required>
+        <label>Имя *</label>
+        <input type="text" name="name" id="name" required
+               pattern="^[А-Яа-яЁё\s\-]+$"
+               title="Только кириллица, пробел и тире">
+        <span class="field-error" id="error-name"></span>
     </div>
+
     <div class="form-group">
-        <label>Пароль:</label>
-        <input type="password" name="password" required minlength="6">
+        <label>Фамилия *</label>
+        <input type="text" name="surname" id="surname" required
+               pattern="^[А-Яа-яЁё\s\-]+$">
+        <span class="field-error" id="error-surname"></span>
     </div>
+
     <div class="form-group">
-        <label>Имя:</label>
-        <input type="text" name="first_name">
+        <label>Отчество</label>
+        <input type="text" name="patronymic" id="patronymic"
+               pattern="^[А-Яа-яЁё\s\-]*$">
+        <span class="field-error" id="error-patronymic"></span>
     </div>
+
     <div class="form-group">
-        <label>Фамилия:</label>
-        <input type="text" name="last_name">
+        <label>Логин *</label>
+        <input type="text" name="login" id="login" required
+               pattern="^[A-Za-z0-9\-]+$"
+               title="Латиница, цифры и тире">
+        <span class="field-error" id="error-login"></span>
     </div>
+
     <div class="form-group">
-        <label>Телефон:</label>
-        <input type="text" name="phone">
+        <label>Email *</label>
+        <input type="email" name="email" id="email" required>
+        <span class="field-error" id="error-email"></span>
     </div>
-    <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+
+    <div class="form-group">
+        <label>Пароль *</label>
+        <input type="password" name="password" id="password" required minlength="6">
+        <span class="field-error" id="error-password"></span>
+    </div>
+
+    <div class="form-group">
+        <label>Повторите пароль *</label>
+        <input type="password" name="password_repeat" id="password_repeat" required>
+        <span class="field-error" id="error-password_repeat"></span>
+    </div>
+
+    <div class="form-group checkbox-group">
+        <label>
+            <input type="checkbox" name="rules" id="rules">
+            Я согласен с правилами регистрации *
+        </label>
+        <span class="field-error" id="error-rules"></span>
+    </div>
+
+    <div class="field-error" id="error-general"></div>
+
+    <button type="submit" class="btn-primary">Зарегистрироваться</button>
 </form>
 
 <p>Уже есть аккаунт? <a href="/login">Войти</a></p>
+
+<script>
+document.getElementById('registerForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    // Очистка ошибок
+    document.querySelectorAll('.field-error').forEach(el => el.textContent = '');
+
+    const data = {
+        name: this.name.value.trim(),
+        surname: this.surname.value.trim(),
+        patronymic: this.patronymic.value.trim(),
+        login: this.login.value.trim(),
+        email: this.email.value.trim(),
+        password: this.password.value,
+        password_repeat: this.password_repeat.value,
+        rules: this.rules.checked
+    };
+
+    const errors = {};
+
+    // Валидация имени/фамилии/отчества
+    const cyrillicRegex = /^[А-Яа-яЁё\s\-]+$/;
+    if (!data.name) errors.name = 'Имя обязательно';
+    else if (!cyrillicRegex.test(data.name)) errors.name = 'Только кириллица, пробел и тире';
+
+    if (!data.surname) errors.surname = 'Фамилия обязательна';
+    else if (!cyrillicRegex.test(data.surname)) errors.surname = 'Только кириллица, пробел и тире';
+
+    if (data.patronymic && !cyrillicRegex.test(data.patronymic)) {
+        errors.patronymic = 'Только кириллица, пробел и тире';
+    }
+
+    // Логин
+    const loginRegex = /^[A-Za-z0-9\-]+$/;
+    if (!data.login) errors.login = 'Логин обязателен';
+    else if (!loginRegex.test(data.login)) errors.login = 'Только латиница, цифры и тире';
+
+    // Email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!data.email) errors.email = 'Email обязателен';
+    else if (!emailRegex.test(data.email)) errors.email = 'Некорректный email';
+
+    // Пароль
+    if (!data.password) errors.password = 'Пароль обязателен';
+    else if (data.password.length < 6) errors.password = 'Не менее 6 символов';
+
+    if (data.password !== data.password_repeat) errors.password_repeat = 'Пароли не совпадают';
+
+    // Правила
+    if (!data.rules) errors.rules = 'Необходимо согласие с правилами';
+
+    // Показ ошибок
+    if (Object.keys(errors).length > 0) {
+        for (const [key, msg] of Object.entries(errors)) {
+            const el = document.getElementById('error-' + key);
+            if (el) el.textContent = msg;
+        }
+        return;
+    }
+
+    // Отправка на сервер
+    try {
+        const res = await fetch('/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        const result = await res.json();
+
+        if (result.success) {
+            window.location.href = result.redirect;
+        } else {
+            for (const [key, msg] of Object.entries(result.errors)) {
+                const el = document.getElementById('error-' + key);
+                if (el) el.textContent = msg;
+                else document.getElementById('error-general').textContent = msg;
+            }
+        }
+    } catch (err) {
+        document.getElementById('error-general').textContent = 'Ошибка сети';
+    }
+});
+</script>
 
 <%- include('partials/footer') %>

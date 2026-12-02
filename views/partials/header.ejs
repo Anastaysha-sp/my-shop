@@ -25,7 +25,7 @@
 
     <div class="auth-buttons">
         <% if (user) { %>
-            <span class="user-name">Привет, <%= user.first_name || user.email %>!</span>
+            <span class="user-name">Привет, <%= user.name || user.login %>!</span>
             <a href="/logout" class="btn">Выйти</a>
         <% } else { %>
             <a href="/login" class="btn">Войти</a>

@@ -13,6 +13,8 @@ const PORT = 3000;
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Парсинг данных из форм и JSON (для AJAX)
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
@@ -32,16 +34,19 @@ app.use(async (req, res, next) => {
     res.locals.user = req.session.user || null;
     res.locals.cartCount = 0;
     if (req.session.user) {
-        const cart = await Cart.findOne({ where: { customer_id: req.session.user.customer_id } });
-        if (cart) {
-            res.locals.cartCount = await CartItem.sum('quantity', { where: { cart_id: cart.cart_id } }) || 0;
+        try {
+            const cart = await Cart.findOne({ where: { customer_id: req.session.user.customer_id } });
+            if (cart) {
+                res.locals.cartCount = await CartItem.sum('quantity', { where: { cart_id: cart.cart_id } }) || 0;
+            }
+        } catch (e) {
+            console.error('Cart count error:', e);
         }
     }
     next();
 });
 
 // === Страницы ===
-
 app.get('/', (req, res) => {
     res.render('index', { title: 'Главная', activePage: 'home' });
 });
@@ -55,78 +60,152 @@ app.get('/contacts', (req, res) => {
     res.render('contacts', { title: 'Контакты', activePage: 'contacts' });
 });
 
-// === Регистрация ===
-
+// === РЕГИСТРАЦИЯ ===
 app.get('/register', (req, res) => {
     res.render('register', { title: 'Регистрация', activePage: '', error: null });
 });
 
 app.post('/register', async (req, res) => {
     try {
-        const { email, password, first_name, last_name, phone } = req.body;
+        const { name, surname, patronymic, login, email, password, password_repeat } = req.body;
 
-        const existing = await Customer.findOne({ where: { email } });
-        if (existing) {
-            return res.render('register', { title: 'Регистрация', activePage: '', error: 'Пользователь уже существует' });
+        // Серверная валидация (защита от обхода клиентской)
+        const errors = {};
+
+        // Имя и фамилия — обязательны, только кириллица/пробел/тире
+        const cyrillic = /^[А-Яа-яЁё\s\-]+$/;
+        if (!name) errors.name = 'Имя обязательно';
+        else if (!cyrillic.test(name)) errors.name = 'Только кириллица, пробел и тире';
+
+        if (!surname) errors.surname = 'Фамилия обязательна';
+        else if (!cyrillic.test(surname)) errors.surname = 'Только кириллица, пробел и тире';
+
+        // Отчество — необязательно, но если есть — проверяем символы
+        if (patronymic && !cyrillic.test(patronymic)) {
+            errors.patronymic = 'Только кириллица, пробел и тире';
         }
 
-        const password_hash = await bcrypt.hash(password, 10);
-        const user = await Customer.create({ email, password_hash, first_name, last_name, phone });
-        await Cart.create({ customer_id: user.customer_id });
+        // Логин — обязателен, только латиница/цифры/тире
+        const loginRegex = /^[A-Za-z0-9\-]+$/;
+        if (!login) errors.login = 'Логин обязателен';
+        else if (!loginRegex.test(login)) errors.login = 'Только латиница, цифры и тире';
 
+        // Email — обязателен, проверка формата
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!email) errors.email = 'Email обязателен';
+        else if (!emailRegex.test(email)) errors.email = 'Некорректный email';
+
+        // Пароль — обязателен, >= 6 символов
+        if (!password) errors.password = 'Пароль обязателен';
+        else if (password.length < 6) errors.password = 'Не менее 6 символов';
+
+        if (password !== password_repeat) {
+            errors.password_repeat = 'Пароли не совпадают';
+        }
+
+        if (Object.keys(errors).length > 0) {
+            return res.status(400).json({ success: false, errors });
+        }
+
+        // Проверка уникальности логина и email
+        const existingLogin = await Customer.findOne({ where: { login } });
+        if (existingLogin) {
+            return res.status(400).json({ success: false, errors: { login: 'Логин уже занят' } });
+        }
+        const existingEmail = await Customer.findOne({ where: { email } });
+        if (existingEmail) {
+            return res.status(400).json({ success: false, errors: { email: 'Email уже зарегистрирован' } });
+        }
+
+        // Создание пользователя
+        const password_hash = await bcrypt.hash(password, 10);
+        const user = await Customer.create({
+            name,
+            surname,
+            patronymic: patronymic || null,
+            login,
+            email,
+            password_hash
+        });
+
+        // Создание корзины
+        // Создание корзины (только если её ещё нет)
+        const [cart, created] = await Cart.findOrCreate({
+            where: { customer_id: user.customer_id },
+            defaults: { customer_id: user.customer_id }
+        });
+
+        // Автоматический вход
         req.session.user = {
             customer_id: user.customer_id,
-            email: user.email,
-            first_name: user.first_name
+            login: user.login,
+            name: user.name
         };
-        res.redirect('/');
+
+        res.json({ success: true, redirect: '/' });
     } catch (err) {
         console.error(err);
-        res.render('register', { title: 'Регистрация', activePage: '', error: 'Ошибка регистрации' });
+        res.status(500).json({ success: false, errors: { general: 'Ошибка сервера' } });
     }
 });
 
-// === Авторизация ===
-
+// === АВТОРИЗАЦИЯ ===
 app.get('/login', (req, res) => {
     res.render('login', { title: 'Вход', activePage: '', error: null });
 });
 
 app.post('/login', async (req, res) => {
     try {
-        const { email, password } = req.body;
-        const user = await Customer.findOne({ where: { email } });
+        const { login, password } = req.body;
 
+        if (!login || !password) {
+            return res.status(400).json({
+                success: false,
+                errors: { general: 'Введите логин и пароль' }
+            });
+        }
+
+        const user = await Customer.findOne({ where: { login } });
         if (!user) {
-            return res.render('login', { title: 'Вход', activePage: '', error: 'Неверный email или пароль' });
+            return res.status(400).json({
+                success: false,
+                errors: { general: 'Неверный логин или пароль' }
+            });
         }
 
         const match = await bcrypt.compare(password, user.password_hash);
         if (!match) {
-            return res.render('login', { title: 'Вход', activePage: '', error: 'Неверный email или пароль' });
+            return res.status(400).json({
+                success: false,
+                errors: { general: 'Неверный логин или пароль' }
+            });
         }
 
+        // Гарантируем наличие корзины
         let cart = await Cart.findOne({ where: { customer_id: user.customer_id } });
-        if (!cart) await Cart.create({ customer_id: user.customer_id });
+        if (!cart) {
+            await Cart.create({ customer_id: user.customer_id });
+        }
 
         req.session.user = {
             customer_id: user.customer_id,
-            email: user.email,
-            first_name: user.first_name
+            login: user.login,
+            name: user.name
         };
-        res.redirect('/');
+
+        res.json({ success: true, redirect: '/' });
     } catch (err) {
         console.error(err);
-        res.render('login', { title: 'Вход', activePage: '', error: 'Ошибка входа' });
+        res.status(500).json({ success: false, errors: { general: 'Ошибка сервера' } });
     }
 });
 
+// === ВЫХОД ===
 app.get('/logout', (req, res) => {
     req.session.destroy(() => res.redirect('/'));
 });
 
-// === Корзина ===
-
+// === КОРЗИНА ===
 app.get('/cart', async (req, res) => {
     if (!req.session.user) return res.redirect('/login');
 
@@ -151,7 +230,9 @@ app.post('/cart/add/:productId', async (req, res) => {
     const productId = parseInt(req.params.productId);
 
     let cart = await Cart.findOne({ where: { customer_id: req.session.user.customer_id } });
-    if (!cart) cart = await Cart.create({ customer_id: req.session.user.customer_id });
+    if (!cart) {
+        cart = await Cart.create({ customer_id: req.session.user.customer_id });
+    }
 
     const existing = await CartItem.findOne({
         where: { cart_id: cart.cart_id, product_id: productId }
@@ -161,7 +242,11 @@ app.post('/cart/add/:productId', async (req, res) => {
         existing.quantity += 1;
         await existing.save();
     } else {
-        await CartItem.create({ cart_id: cart.cart_id, product_id: productId, quantity: 1 });
+        await CartItem.create({
+            cart_id: cart.cart_id,
+            product_id: productId,
+            quantity: 1
+        });
     }
 
     res.redirect('/cart');
@@ -174,11 +259,13 @@ app.post('/cart/remove/:id', async (req, res) => {
 });
 
 // === Запуск ===
-
-sequelize.sync()
+sequelize.authenticate()
     .then(() => {
+        console.log('✅ Подключение к БД установлено');
         app.listen(PORT, () => {
             console.log(`✅ Сервер запущен: http://localhost:${PORT}`);
         });
     })
-    .catch(err => console.error('❌ Ошибка БД:', err));
+    .catch(err => {
+        console.error('❌ Ошибка подключения к БД:', err);
+    });

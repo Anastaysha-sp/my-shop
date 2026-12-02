@@ -17,10 +17,12 @@ const sequelize = new Sequelize(
 
 const Customer = sequelize.define('Customer', {
     customer_id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+    name: { type: DataTypes.STRING(100), allowNull: false },
+    surname: { type: DataTypes.STRING(100), allowNull: false },
+    patronymic: { type: DataTypes.STRING(100) },
+    login: { type: DataTypes.STRING(50), allowNull: false, unique: true },
     email: { type: DataTypes.STRING(255), allowNull: false, unique: true },
     password_hash: { type: DataTypes.STRING(255), allowNull: false },
-    first_name: { type: DataTypes.STRING(100) },
-    last_name: { type: DataTypes.STRING(100) },
     phone: { type: DataTypes.STRING(30) },
 }, { tableName: 'customer', timestamps: false });
 

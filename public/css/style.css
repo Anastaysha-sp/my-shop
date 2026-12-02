@@ -243,66 +243,170 @@ p { color: var(--muted); }
 }
 
 /* === Формы === */
+/* === Формы === */
 .auth-form {
-  max-width: 420px;
-  margin: 30px auto 50px;
-  padding: 32px;
-  background: var(--white);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  border: 1px solid var(--pink-100);
+    max-width: 560px; /* Чуть шире, чтобы влезли 2 колонки */
+    margin: 20px auto 50px;
+    padding: 32px 36px;
+    background: var(--white);
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(232, 74, 138, 0.12);
+    border: 1px solid var(--pink-100);
 }
-.form-group { margin-bottom: 18px; }
+
+/* Сетка для полей */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* Две колонки */
+    gap: 16px 20px; /* Отступ между строками и колонками */
+    margin-bottom: 20px;
+}
+
+/* Поля, которые занимают всю ширину (логин, email, пароли) */
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    margin-bottom: 0; /* Убираем лишний отступ, его задаёт grid gap */
+}
+
 .form-group label {
-  display: block;
-  margin-bottom: 6px;
-  font-weight: 600;
-  color: var(--ink);
-  font-size: 14px;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
+
 .form-group input {
-  width: 100%;
-  padding: 12px 14px;
-  border: 1.5px solid var(--pink-100);
-  border-radius: 10px;
-  font-size: 15px;
-  font-family: inherit;
-  transition: all 0.2s;
-  background: var(--pink-50);
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--pink-100);
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: inherit;
+    transition: all 0.2s;
+    background: var(--pink-50);
+    color: var(--ink);
 }
+
 .form-group input:focus {
-  outline: none;
-  border-color: var(--pink-400);
-  background: var(--white);
-  box-shadow: 0 0 0 4px rgba(255, 111, 168, 0.15);
+    outline: none;
+    border-color: var(--pink-400);
+    background: var(--white);
+    box-shadow: 0 0 0 4px rgba(255, 111, 168, 0.15);
 }
+
+/* Ошибки */
+.field-error {
+    color: #e84a8a;
+    font-size: 12px;
+    margin-top: 4px;
+    min-height: 0; /* Убираем пустоту, если ошибки нет */
+    display: none; /* Скрываем пустые ошибки */
+    line-height: 1.2;
+}
+
+.field-error:not(:empty) {
+    display: block; /* Показываем, только если есть текст */
+    animation: fadeIn 0.2s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-3px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Чекбокс правил */
+.checkbox-group {
+    grid-column: 1 / -1;
+    margin-top: 4px;
+    margin-bottom: 8px;
+}
+
+.checkbox-group label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    cursor: pointer;
+    color: var(--muted);
+}
+
+.checkbox-group input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--pink-500);
+    cursor: pointer;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+/* Кнопка */
 .auth-form .btn-primary {
-  width: 100%;
-  padding: 13px;
-  border: none;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--pink-400), var(--pink-500));
-  color: var(--white);
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 8px 20px rgba(232, 74, 138, 0.35);
-  transition: transform 0.2s;
-  margin-top: 6px;
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--pink-400), var(--pink-500));
+    color: var(--white);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(232, 74, 138, 0.3);
+    transition: all 0.2s;
+    margin-top: 8px;
 }
-.auth-form .btn-primary:hover { transform: translateY(-2px); }
-.error {
-  max-width: 420px;
-  margin: 20px auto 0;
-  padding: 12px 16px;
-  background: #ffe4ef;
-  color: var(--pink-600);
-  border-radius: 10px;
-  text-align: center;
-  font-weight: 500;
-  border: 1px solid var(--pink-200);
+
+.auth-form .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 25px rgba(232, 74, 138, 0.4);
 }
-p a { color: var(--pink-500); font-weight: 600; }
+
+.auth-form .btn-primary:active {
+    transform: translateY(0);
+}
+
+/* Общие ошибки (серверные) */
+#error-general {
+    grid-column: 1 / -1;
+    text-align: center;
+    background: #ffe4ef;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--pink-200);
+    margin-bottom: 12px;
+    font-weight: 500;
+}
+
+#error-general:empty {
+    display: none;
+}
+
+/* Ссылки под формой */
+.auth-form + p {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+}
+
+/* Мобильная адаптация */
+@media (max-width: 600px) {
+    .form-grid {
+        grid-template-columns: 1fr; /* На телефоне — одна колонка */
+    }
+    .auth-form {
+        padding: 24px 20px;
+    }
+}
 
 /* === Каталог === */
 .product-grid {
@@ -417,4 +521,26 @@ footer {
   border-top: 1px solid var(--pink-100);
   background: rgba(255, 255, 255, 0.6);
   margin-top: auto;
+}
+
+.field-error {
+    display: block;
+    color: #e84a8a;
+    font-size: 13px;
+    margin-top: 4px;
+    min-height: 16px;
+}
+.form-group input.invalid {
+    border-color: #e84a8a;
+    background: #fff5f9;
+}
+.checkbox-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+.checkbox-group input[type="checkbox"] {
+    width: auto;
 }
