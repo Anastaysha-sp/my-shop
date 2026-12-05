@@ -5,12 +5,11 @@
     <a href="/admin/products" class="btn btn-primary">Управление товарами</a>
 </div>
 
-<!-- Фильтры по статусу -->
 <div class="admin-filters">
     <a href="/admin" class="filter-btn <%= currentStatus === 'all' ? 'active' : '' %>">Все</a>
     <a href="/admin?status=new" class="filter-btn <%= currentStatus === 'new' ? 'active' : '' %>">Новые</a>
-    <a href="/admin?status=confirmed" class="filter-btn <%= currentStatus === 'confirmed' ? 'active' : '' %>">Подтвержденные</a>
-    <a href="/admin?status=cancelled" class="filter-btn <%= currentStatus === 'cancelled' ? 'active' : '' %>">Отмененные</a>
+    <a href="/admin?status=confirmed" class="filter-btn <%= currentStatus === 'confirmed' ? 'active' : '' %>">Подтверждённые</a>
+    <a href="/admin?status=cancelled" class="filter-btn <%= currentStatus === 'cancelled' ? 'active' : '' %>">Отменённые</a>
 </div>
 
 <div class="admin-orders">
@@ -24,7 +23,7 @@
                     <div>Клиент: <strong><%= order.Customer ? order.Customer.surname + ' ' + order.Customer.name + ' ' + (order.Customer.patronymic || '') : 'Неизвестен' %></strong></div>
                     <div>Товаров: <strong><%= order.OrderItems.reduce((sum, i) => sum + i.quantity, 0) %> шт.</strong></div>
                     <div>Сумма: <strong><%= parseFloat(order.total_amount).toFixed(0) %> ₽</strong></div>
-                    <div>Статус: <span class="status-badge status-<%= order.status %>"><%= order.status %></span></div>
+                    <div>Статус: <span class="status-badge status-<%= order.status %>"><%= statusLabel(order.status) %></span></div>
                     <% if (order.cancel_reason) { %>
                         <div style="color: var(--accent); font-size: 13px; margin-top:4px;">Причина отмены: <%= order.cancel_reason %></div>
                     <% } %>
@@ -37,13 +36,7 @@
                         </form>
                         
                         <form action="/admin/order/cancel/<%= order.order_id %>" method="POST" style="margin:0; display:flex; gap:8px;">
-                            <select name="reason" required style="padding:8px; border:1px solid var(--border); border-radius:4px; font-size:13px; background:var(--surface);">
-                                <option value="">Выберите причину...</option>
-                                <option value="Товар закончился на складе">Товар закончился на складе</option>
-                                <option value="Ошибка оплаты">Ошибка оплаты</option>
-                                <option value="Клиент не отвечает">Клиент не отвечает</option>
-                                <option value="По желанию клиента">По желанию клиента</option>
-                            </select>
+                            <input type="text" name="reason" placeholder="Причина отмены" required style="padding:8px; border:1px solid var(--border); border-radius:4px; font-size:13px;">
                             <button type="submit" class="btn-cancel">Отменить</button>
                         </form>
                     </div>

@@ -42,9 +42,15 @@
     <div class="contacts-map">
         <h2>Как нас найти</h2>
         <div class="map-container">
-            <!-- Вставь сюда картинку карты из Яндекс.Карт или Google Maps -->
-            <img src="/images/map.jpg" alt="Карта проезда" style="width:100%; border-radius: var(--radius-sm);">
-            <p style="text-align:center; color:var(--text-muted); margin-top:10px; font-size:13px;">Схема проезда (5 минут от м. Тверская)</p>
+            <!-- Реальная интерактивная карта Яндекс -->
+            <iframe 
+                src="https://yandex.ru/map-widget/v1/?ll=37.605000%2C55.765000&z=16&pt=37.605000,55.765000,pm2rdm" 
+                width="100%" 
+                height="400" 
+                frameborder="0" 
+                allowfullscreen="true"
+                style="border-radius: var(--radius-sm); border: 1px solid var(--border);">
+            </iframe>
         </div>
     </div>
 </div>
